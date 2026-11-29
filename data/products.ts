@@ -7,10 +7,14 @@ export type Product = {
   shortName: string;
   price: number; // giá bán (đồng)
   image: string; // đường dẫn trong thư mục public/
+  images?: string[]; // ảnh thêm (góc chụp khác, chi tiết...) hiện trong bộ ảnh trang sản phẩm
   category: "pin" | "sac-cap" | "camera" | "dong-ho" | "am-thanh" | "tien-ich" | "ghe-o-to";
   warranty: string;
   features: string[];
   note?: string; // lưu ý cho khách: không hộp, hàng order, màu ngẫu nhiên...
+  // Mô tả dài cho khối "Chi tiết sản phẩm". Mỗi dòng là một đoạn; dòng kết thúc bằng ":" là tiêu đề nhỏ.
+  // Bỏ trống thì trang tự ghép từ features, note và thông số.
+  description?: string;
   preorder?: string; // ngày hàng về nếu là hàng order
   badge?: string; // nhãn nhỏ trên ảnh: "Bán chạy", "Mới", "Quà tặng"...
   inStock: boolean;

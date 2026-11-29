@@ -8,7 +8,7 @@ import { GALLERY_EVENT } from "./ProductGallery";
 import { CartPlus } from "./Icons";
 
 // Giá + chọn phân loại + nút đặt hàng. children = phần mô tả nằm giữa giá và nút.
-export default function BuyBox({ product, children }: { product: Product; children: React.ReactNode }) {
+export default function BuyBox({ product, status, children }: { product: Product; status: string; children?: React.ReactNode }) {
   const groups = product.variants ?? [];
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<string[]>([]);
@@ -38,7 +38,10 @@ export default function BuyBox({ product, children }: { product: Product; childr
 
   return (
     <>
-      <p className="price big">{priceText}</p>
+      <div className="price-box">
+        <p className="price big">{priceText}</p>
+        <p className={`stock ${status === "Hết hàng" ? "stock-out" : ""}`}>Tình trạng: <b>{status}</b></p>
+      </div>
       {children}
       {groups.length > 0 && (
         <div className="variants">
@@ -66,19 +69,19 @@ export default function BuyBox({ product, children }: { product: Product; childr
         </div>
       )}
       <div className="order-buttons">
-        <CopyOrderLink className="btn btn-primary btn-xl" href={shop.messenger} message={message} canOrder={canOrder}>
-          <CartPlus size={22} /> Đặt hàng qua Messenger
-        </CopyOrderLink>
         <div className="order-row">
           {zaloUrl && (
-            <CopyOrderLink className="btn btn-zalo btn-lg" href={zaloUrl} message={message} canOrder={canOrder}>
+            <CopyOrderLink className="btn btn-soft btn-lg" href={zaloUrl} message={message} canOrder={canOrder}>
               Chat Zalo
             </CopyOrderLink>
           )}
-          {telUrl && <a className="btn btn-outline btn-lg" href={telUrl}>Gọi điện</a>}
+          <CopyOrderLink className="btn btn-primary btn-lg" href={shop.messenger} message={message} canOrder={canOrder}>
+            <CartPlus size={20} /> Liên hệ
+          </CopyOrderLink>
+          {telUrl && <a className="btn btn-soft btn-lg" href={telUrl}>Gọi điện</a>}
         </div>
         <p className="order-hint">
-          Bấm đặt hàng là thông tin sản phẩm (kèm hình{groups.length ? " và phân loại bạn chọn" : ""}) được copy sẵn — vào khung chat chỉ cần <b>Dán</b> rồi <b>Gửi</b>.
+          Bấm <b>Liên hệ</b> là thông tin sản phẩm (kèm hình{groups.length ? " và phân loại bạn chọn" : ""}) được copy sẵn và mở Messenger — chỉ cần <b>Dán</b> rồi <b>Gửi</b>.
         </p>
       </div>
     </>

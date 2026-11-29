@@ -73,8 +73,18 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 5);
   // Ảnh chính + ảnh của từng phân loại (không trùng).
-  const gallery = [...new Set([p.image, ...(p.variants ?? []).flatMap((g) => g.options.map((o) => o.image)).filter((x): x is string => !!x)])];
+  // Ảnh chính + ảnh thêm + ảnh của từng phân loại (không trùng).
+  const gallery = [...new Set([p.image, ...(p.images ?? []), ...(p.variants ?? []).flatMap((g) => g.options.map((o) => o.image)).filter((x): x is string => !!x)])];
   const status = p.preorder ? "Hàng order" : p.inStock ? "Còn hàng" : "Hết hàng";
+  const description = p.description?.trim().split("\n").map((l) => l.trim()).filter(Boolean) ?? [
+    "Đặc điểm nổi bật:",
+    ...p.features,
+    ...(p.note ? ["Lưu ý:", p.note] : []),
+    "Thông số tóm tắt:",
+    `Danh mục: ${categoryLabel(p.category)}`,
+    `Bảo hành: ${p.warranty}`,
+    `Tình trạng: ${p.preorder ?? status}`,
+  ];
 
   return (
     <div className="container section">
@@ -85,25 +95,33 @@ export default async function ProductPage({ params }: Props) {
       <div className="detail">
         <ProductGallery images={gallery} alt={p.name} />
         <div className="detail-info">
-          <span className={`status ${p.inStock || p.preorder ? "" : "status-out"}`}>{status}</span>
           <h1>{p.name}</h1>
-          <BuyBox product={p}>
-          <hr />
-          {p.preorder && <p className="notice">⏳ {p.preorder} — nhận cọc giữ hàng</p>}
-          <ul className="features">
-            {p.features.map((f) => (
-              <li key={f}><span className="feat-check"><Check size={12} /></span>{f}</li>
-            ))}
-          </ul>
-          {p.note && <p className="note">Lưu ý: {p.note}</p>}
-          <dl className="facts">
-            <div><dt>Bảo hành</dt><dd>{p.warranty}</dd></div>
-            <div><dt>Giao hàng</dt><dd>COD toàn quốc</dd></div>
-            <div><dt>Đổi trả</dt><dd>Kiểm tra trước khi nhận</dd></div>
-          </dl>
+          <BuyBox product={p} status={status}>
+            {p.preorder && <p className="notice">⏳ {p.preorder} — nhận cọc giữ hàng</p>}
           </BuyBox>
+          <div className="info-box">
+            <h2>Thông tin sản phẩm</h2>
+            <dl className="info-grid">
+              <div><dt>Bảo hành:</dt><dd>{p.warranty}</dd></div>
+              <div><dt>Danh mục:</dt><dd><Link href={`/?cat=${p.category}#san-pham`} className="info-link">{categoryLabel(p.category)}</Link></dd></div>
+              <div><dt>Giao hàng:</dt><dd>COD toàn quốc</dd></div>
+              <div><dt>Đổi trả:</dt><dd>Kiểm tra trước khi nhận</dd></div>
+            </dl>
+            <ul className="features">
+              {p.features.map((f) => (
+                <li key={f}><span className="feat-check"><Check size={12} /></span>{f}</li>
+              ))}
+            </ul>
+            {p.note && <p className="note">Lưu ý: {p.note}</p>}
+          </div>
         </div>
       </div>
+      <section className="desc-box">
+        <h2>Chi tiết sản phẩm</h2>
+        {description.map((line, i) =>
+          line.endsWith(":") ? <h3 key={i}>{line}</h3> : <p key={i}>{line}</p>,
+        )}
+      </section>
       {related.length > 0 && (
         <section className="related">
           <h2>Sản phẩm cùng loại</h2>

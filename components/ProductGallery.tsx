@@ -1,22 +1,37 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 // Sự kiện để BuyBox đổi ảnh chính khi khách chọn phân loại có ảnh riêng.
 export const GALLERY_EVENT = "product-gallery-show";
 
 export default function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
-  const [current, setCurrent] = useState(images[0]);
+  const [index, setIndex] = useState(0);
+  const strip = useRef<HTMLDivElement>(null);
+  const current = images[index] ?? images[0];
+  const many = images.length > 1;
 
   useEffect(() => {
     const onShow = (e: Event) => {
-      const src = (e as CustomEvent<string>).detail;
-      if (src) setCurrent(src);
+      const i = images.indexOf((e as CustomEvent<string>).detail);
+      if (i >= 0) setIndex(i);
     };
     window.addEventListener(GALLERY_EVENT, onShow);
     return () => window.removeEventListener(GALLERY_EVENT, onShow);
-  }, []);
+  }, [images]);
+
+  // Giữ ảnh nhỏ đang chọn luôn nằm trong dải ảnh.
+  useEffect(() => {
+    const el = strip.current?.children[index] as HTMLElement | undefined;
+    if (el && strip.current) {
+      const s = strip.current;
+      const left = el.offsetLeft - (s.clientWidth - el.clientWidth) / 2;
+      s.scrollTo({ left, behavior: "smooth" });
+    }
+  }, [index]);
+
+  const go = (d: number) => setIndex((i) => (i + d + images.length) % images.length);
 
   return (
     <div className="detail-media">
@@ -30,18 +45,25 @@ export default function ProductGallery({ images, alt }: { images: string[]; alt:
           unoptimized={current.endsWith(".svg")}
           sizes="(max-width: 768px) 100vw, 50vw"
         />
+        {many && (
+          <>
+            <button type="button" className="gal-nav gal-prev" onClick={() => go(-1)} aria-label="Ảnh trước">‹</button>
+            <button type="button" className="gal-nav gal-next" onClick={() => go(1)} aria-label="Ảnh sau">›</button>
+            <span className="gal-count">{index + 1}/{images.length}</span>
+          </>
+        )}
       </div>
-      {images.length > 1 && (
-        <div className="thumbs">
-          {images.map((src) => (
+      {many && (
+        <div className="thumbs" ref={strip}>
+          {images.map((src, i) => (
             <button
               key={src}
               type="button"
-              className={`thumb ${src === current ? "active" : ""}`}
-              onClick={() => setCurrent(src)}
-              aria-label="Xem ảnh"
+              className={`thumb ${i === index ? "active" : ""}`}
+              onClick={() => setIndex(i)}
+              aria-label={`Xem ảnh ${i + 1}`}
             >
-              <Image src={src} alt="" fill sizes="96px" />
+              <Image src={src} alt="" fill sizes="96px" unoptimized={src.endsWith(".svg")} />
             </button>
           ))}
         </div>
