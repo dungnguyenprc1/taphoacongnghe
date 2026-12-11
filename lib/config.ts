@@ -21,6 +21,14 @@ export const shop = {
   ],
 };
 
+// Mã thống kê truy cập. Để trống thì công cụ đó không được tải.
+// GA4: Admin → Data streams → Measurement ID (dạng G-XXXXXXXXXX).
+// Clarity: Settings → Overview → Project ID.
+export const analytics = {
+  gaId: "G-8HCQNXC6XW",
+  clarityId: "zrb7k3rq54",
+};
+
 // Địa chỉ chính thức của web (có www). Dùng cho sitemap, canonical, dữ liệu cho Google.
 export const siteUrl = `https://www.${shop.domain}`;
 

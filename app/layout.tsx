@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
-import { shop, zaloUrl, siteUrl, telUrl } from "@/lib/config";
+import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { shop, zaloUrl, siteUrl, telUrl, analytics } from "@/lib/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import "./globals.css";
@@ -38,7 +40,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {zaloUrl && <a className="btn btn-zalo" href={zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a>}
           <a className="btn btn-primary" href={shop.messenger} target="_blank" rel="noopener noreferrer">Messenger</a>
         </div>
+        {/* Microsoft Clarity. Không tải trên máy chủ shop (đã chạy localStorage.setItem('owner','1')). */}
+        {analytics.clarityId && (
+          <Script id="ms-clarity" strategy="afterInteractive">
+            {`var isOwner=false;try{isOwner=localStorage.getItem('owner')==='1'}catch(e){}
+if(!isOwner){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(analytics.clarityId)});}`}
+          </Script>
+        )}
       </body>
+      {analytics.gaId && <GoogleAnalytics gaId={analytics.gaId} />}
     </html>
   );
 }
