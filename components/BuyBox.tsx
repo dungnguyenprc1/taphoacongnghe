@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Product, formatPrice, priceRange } from "@/data/products";
+import { type CatalogProduct, formatPrice, priceRange } from "@/data/products";
 import { shop, zaloUrl, telUrl, orderMessage } from "@/lib/config";
 import CopyOrderLink from "./CopyOrderLink";
 import { GALLERY_EVENT } from "./ProductGallery";
 import { CartPlus } from "./Icons";
 
 // Giá + chọn phân loại + nút đặt hàng. children = phần mô tả nằm giữa giá và nút.
-export default function BuyBox({ product, status, children }: { product: Product; status: string; children?: React.ReactNode }) {
+export default function BuyBox({ product, status, children }: { product: CatalogProduct; status: string; children?: React.ReactNode }) {
   const groups = product.variants ?? [];
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<string[]>([]);

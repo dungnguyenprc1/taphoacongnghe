@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
 import { policies } from "@/data/policies";
-import { categories } from "@/data/products";
+import { getCatalog } from "@/lib/catalog";
 import { Bolt, Phone, Chat, Clock } from "./Icons";
 
-export default function Footer() {
+export default async function Footer() {
+  const { categories } = await getCatalog();
   return (
     <footer className="footer" id="lien-he">
       {/* Dải hotline nền navy */}
@@ -41,7 +42,7 @@ export default function Footer() {
         </div>
         <div className="footer-col">
           <h4>Danh mục</h4>
-          {categories.slice(1).map((c) => (
+          {categories.map((c) => (
             <Link key={c.id} href={`/?cat=${c.id}#san-pham`}>{c.label}</Link>
           ))}
         </div>

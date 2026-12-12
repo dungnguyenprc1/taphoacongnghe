@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { skipOptimize } from "@/data/products";
 
 // Sự kiện để BuyBox đổi ảnh chính khi khách chọn phân loại có ảnh riêng.
 export const GALLERY_EVENT = "product-gallery-show";
@@ -42,7 +43,7 @@ export default function ProductGallery({ images, alt }: { images: string[]; alt:
           alt={alt}
           fill
           priority
-          unoptimized={current.endsWith(".svg")}
+          unoptimized={skipOptimize(current)}
           sizes="(max-width: 768px) 100vw, 50vw"
         />
         {many && (
@@ -63,7 +64,7 @@ export default function ProductGallery({ images, alt }: { images: string[]; alt:
               onClick={() => setIndex(i)}
               aria-label={`Xem ảnh ${i + 1}`}
             >
-              <Image src={src} alt="" fill sizes="96px" unoptimized={src.endsWith(".svg")} />
+              <Image src={src} alt="" fill sizes="96px" unoptimized={skipOptimize(src)} />
             </button>
           ))}
         </div>

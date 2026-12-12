@@ -1,29 +1,37 @@
 import Image from "next/image";
 import Link from "next/link";
-import { products, categories, getProduct, featuredSlugs, type Product } from "@/data/products";
+import { featuredSlugs, skipOptimize, type CatalogProduct, type Category } from "@/data/products";
+import { getCatalog } from "@/lib/catalog";
 import { shop } from "@/lib/config";
 import ProductGrid from "@/components/ProductGrid";
 import ProductCard from "@/components/ProductCard";
 import { Bolt, Arrow } from "@/components/Icons";
 
-const heroImages = ["pin-du-phong-20000mah-kem-2-cap", "cu-sac-voltme-revo-35-duo", "pin-magsafe-nohon-10000mah"]
-  .map((s) => getProduct(s)!)
-  .filter(Boolean);
-
-const featured = featuredSlugs.map((s) => getProduct(s)).filter((p): p is Product => !!p);
-
-// Ảnh đại diện mỗi danh mục: ưu tiên sản phẩm nổi bật, sau đó là sản phẩm đầu tiên có ảnh thật.
-const withPhoto = products.filter((p) => !p.image.endsWith(".svg"));
-const categoryCards = categories.slice(1).map((c) => {
-  const inCat = withPhoto.filter((p) => p.category === c.id);
-  const feat = featuredSlugs.map((s) => inCat.find((p) => p.slug === s)).find(Boolean);
-  return { ...c, image: (feat ?? inCat[0])?.image };
-});
-
+const heroSlugs = ["pin-du-phong-20000mah-kem-2-cap", "cu-sac-voltme-revo-35-duo", "pin-magsafe-nohon-10000mah"];
 // Các danh mục có khối riêng trên trang chủ (mỗi khối 4 sản phẩm).
-const categorySections = (["pin", "sac-cap", "ghe-o-to", "camera"] as const)
-  .map((id) => ({ ...categories.find((c) => c.id === id)!, items: products.filter((p) => p.category === id).slice(0, 4) }))
-  .filter((s) => s.items.length);
+const sectionIds = ["pin", "sac-cap", "ghe-o-to", "camera"];
+
+async function getHomeData() {
+  const { products, categories } = await getCatalog();
+  const pickBySlug = (slugs: string[]) =>
+    slugs.map((s) => products.find((p) => p.slug === s)).filter((p): p is CatalogProduct => !!p);
+
+  // Ảnh đại diện mỗi danh mục: ưu tiên sản phẩm nổi bật, sau đó là sản phẩm đầu tiên có ảnh thật.
+  const withPhoto = products.filter((p) => !p.image.endsWith(".svg"));
+  const categoryCards = categories.map((c) => {
+    const inCat = withPhoto.filter((p) => p.category === c.id);
+    const feat = featuredSlugs.map((s) => inCat.find((p) => p.slug === s)).find(Boolean);
+    return { ...c, image: (feat ?? inCat[0])?.image };
+  });
+
+  const categorySections = sectionIds
+    .map((id) => categories.find((c) => c.id === id))
+    .filter((c): c is Category => !!c)
+    .map((c) => ({ ...c, items: products.filter((p) => p.category === c.id).slice(0, 4) }))
+    .filter((s) => s.items.length);
+
+  return { products, categories, heroImages: pickBySlug(heroSlugs), featured: pickBySlug(featuredSlugs), categoryCards, categorySections };
+}
 
 const perks = [
   { title: "Giá kho", text: "Giá bán rõ ràng trên từng sản phẩm, không phí ẩn" },
@@ -38,7 +46,7 @@ const steps = [
   { title: "Nhận hàng COD", text: "Kiểm tra hàng rồi mới thanh toán" },
 ];
 
-function CategorySection({ id, label, items }: (typeof categorySections)[number]) {
+function CategorySection({ id, label, items }: Category & { items: CatalogProduct[] }) {
   return (
     <section className="container section">
       <div className="cat-head">
@@ -52,7 +60,8 @@ function CategorySection({ id, label, items }: (typeof categorySections)[number]
   );
 }
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { products, categories, heroImages, featured, categoryCards, categorySections } = await getHomeData();
   return (
     <>
       {/* Banner lớn */}
@@ -61,7 +70,7 @@ export default function HomePage() {
           <div className="banner-art" aria-hidden="true">
             {heroImages.map((p, i) => (
               <span key={p.slug} className={`banner-tile banner-tile-${i}`}>
-                <Image src={p.image} alt="" fill priority={i === 0} sizes="220px" />
+                <Image src={p.image} alt="" fill unoptimized={skipOptimize(p.image)} priority={i === 0} sizes="220px" />
               </span>
             ))}
           </div>
@@ -82,7 +91,7 @@ export default function HomePage() {
           {categoryCards.map((c, i) => (
             <Link key={c.id} href={`/?cat=${c.id}#san-pham`} className={`cat-tile cat-tile-${i}`}>
               <span className="cat-tile-img">
-                {c.image && <Image src={c.image} alt="" fill sizes="(max-width: 860px) 40vw, 220px" />}
+                {c.image && <Image src={c.image} alt="" fill unoptimized={skipOptimize(c.image)} sizes="(max-width: 860px) 40vw, 220px" />}
               </span>
               <span className="cat-tile-label">{c.short}</span>
             </Link>
@@ -91,7 +100,7 @@ export default function HomePage() {
       </section>
 
       {/* Sản phẩm nổi bật: khối nền navy */}
-      <section className="container section">
+      {featured.length > 0 && <section className="container section">
         <div className="hot">
           <div className="hot-head">
             <h2><Bolt size={26} /> Nổi bật</h2>
@@ -102,10 +111,10 @@ export default function HomePage() {
             {featured.map((p) => <ProductCard key={p.slug} product={p} tone="dark" />)}
           </div>
         </div>
-      </section>
+      </section>}
 
       <section className="container section" id="san-pham">
-        <ProductGrid products={products} />
+        <ProductGrid products={products} categories={categories} />
       </section>
 
       <section className="container section hide-mobile">

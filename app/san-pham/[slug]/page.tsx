@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { products, getProduct, formatPrice, categoryLabel, priceRange, type Product } from "@/data/products";
-import { shop, siteUrl } from "@/lib/config";
+import { formatPrice, priceRange, type CatalogProduct } from "@/data/products";
+import { getCatalog } from "@/lib/catalog";
+import { shop, siteUrl, absUrl } from "@/lib/config";
 import BuyBox from "@/components/BuyBox";
 import ProductGallery from "@/components/ProductGallery";
 import ProductCard from "@/components/ProductCard";
@@ -10,13 +11,15 @@ import { Check } from "@/components/Icons";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+const getProduct = async (slug: string) => (await getCatalog()).products.find((p) => p.slug === slug);
+
+export async function generateStaticParams() {
+  return (await getCatalog()).products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = await getProduct(slug);
   if (!p) return {};
   return {
     title: p.shortName,
@@ -27,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 // Dữ liệu cho Google: tên, ảnh, giá, còn hàng. Giúp kết quả tìm kiếm hiện giá và "Còn hàng".
-function productJsonLd(p: Product, images: string[]) {
+function productJsonLd(p: CatalogProduct, images: string[]) {
   const url = `${siteUrl}/san-pham/${p.slug}`;
   const [low, high] = priceRange(p);
   const availability = !p.inStock
@@ -46,10 +49,10 @@ function productJsonLd(p: Product, images: string[]) {
       "@context": "https://schema.org",
       "@type": "Product",
       name: p.name,
-      image: images.map((i) => siteUrl + i),
+      image: images.map(absUrl),
       description: p.features.join(". "),
       sku: p.slug,
-      category: categoryLabel(p.category),
+      category: p.categoryLabel,
       offers:
         low === high
           ? { "@type": "Offer", price: low, ...offer }
@@ -60,17 +63,21 @@ function productJsonLd(p: Product, images: string[]) {
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Trang chủ", item: siteUrl },
-        { "@type": "ListItem", position: 2, name: categoryLabel(p.category), item: `${siteUrl}/?cat=${p.category}` },
+        { "@type": "ListItem", position: 2, name: p.categoryLabel, item: `${siteUrl}/?cat=${p.category}` },
         { "@type": "ListItem", position: 3, name: p.shortName, item: url },
       ],
     },
   ];
 }
 
+// Tên sản phẩm do admin nhập: đổi "<" để chữ "</script>" không thoát ra khỏi thẻ script.
+const jsonLdHtml = (data: unknown) => JSON.stringify(data).replace(/</g, "\\u003c");
+
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = await getProduct(slug);
   if (!p) notFound();
+  const { products } = await getCatalog();
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 5);
   // Ảnh chính + ảnh của từng phân loại (không trùng).
   // Ảnh chính + ảnh thêm + ảnh của từng phân loại (không trùng).
@@ -81,16 +88,16 @@ export default async function ProductPage({ params }: Props) {
     ...p.features,
     ...(p.note ? ["Lưu ý:", p.note] : []),
     "Thông số tóm tắt:",
-    `Danh mục: ${categoryLabel(p.category)}`,
+    `Danh mục: ${p.categoryLabel}`,
     `Bảo hành: ${p.warranty}`,
     `Tình trạng: ${p.preorder ?? status}`,
   ];
 
   return (
     <div className="container section">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(p, gallery)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd(p, gallery)) }} />
       <nav className="crumbs">
-        <Link href="/">Trang chủ</Link> / <Link href={`/?cat=${p.category}#san-pham`}>{categoryLabel(p.category)}</Link> / <span>{p.shortName}</span>
+        <Link href="/">Trang chủ</Link> / <Link href={`/?cat=${p.category}#san-pham`}>{p.categoryLabel}</Link> / <span>{p.shortName}</span>
       </nav>
       <div className="detail">
         <ProductGallery images={gallery} alt={p.name} />
@@ -103,7 +110,7 @@ export default async function ProductPage({ params }: Props) {
             <h2>Thông tin sản phẩm</h2>
             <dl className="info-grid">
               <div><dt>Bảo hành:</dt><dd>{p.warranty}</dd></div>
-              <div><dt>Danh mục:</dt><dd><Link href={`/?cat=${p.category}#san-pham`} className="info-link">{categoryLabel(p.category)}</Link></dd></div>
+              <div><dt>Danh mục:</dt><dd><Link href={`/?cat=${p.category}#san-pham`} className="info-link">{p.categoryLabel}</Link></dd></div>
               <div><dt>Giao hàng:</dt><dd>COD toàn quốc</dd></div>
               <div><dt>Đổi trả:</dt><dd>Kiểm tra trước khi nhận</dd></div>
             </dl>

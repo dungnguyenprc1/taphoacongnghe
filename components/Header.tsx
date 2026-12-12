@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
-import { categories } from "@/data/products";
+import { apiEnabled, getCatalog } from "@/lib/catalog";
 import { policies } from "@/data/policies";
 import { Bolt, Menu } from "./Icons";
 import SearchBox from "./SearchBox";
 import NavLinks from "./NavLinks";
+import AccountMenu from "./auth/AccountMenu";
 
-export default function Header() {
+export default async function Header() {
+  const { categories } = await getCatalog();
   return (
     <>
       <header className="header">
@@ -15,13 +17,14 @@ export default function Header() {
             <span className="logo-mark"><Bolt size={22} /></span>
             <span className="logo-text">{shop.name}</span>
           </Link>
-          <NavLinks />
+          <NavLinks categories={categories} />
           <SearchBox className="search search-dark" placeholder="Tìm sản phẩm..." />
+          {apiEnabled && <AccountMenu />}
           <details className="mobile-menu">
             <summary aria-label="Mở menu"><Menu /></summary>
             <nav className="mobile-menu-panel">
               <p className="menu-title">Danh mục</p>
-              {categories.slice(1).map((c) => (
+              {categories.map((c) => (
                 <Link key={c.id} href={`/?cat=${c.id}#san-pham`}>{c.label}</Link>
               ))}
               <p className="menu-title">Hỗ trợ</p>

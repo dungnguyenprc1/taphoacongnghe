@@ -1,4 +1,5 @@
-// Danh sách sản phẩm hiển thị trên website.
+// Danh sách sản phẩm hiển thị trên website khi KHÔNG đặt API_URL (xem lib/catalog.ts).
+// Có API_URL thì web lấy từ backend; file này chỉ là dữ liệu nhập lần đầu (npm run setup trong hoc-be/taphoacongnghe).
 // Chỉ có giá bán — KHÔNG để giá gốc hay link Dropbuy ở đây (file này nằm trong code website).
 
 export type Product = {
@@ -24,11 +25,15 @@ export type Product = {
   variants?: VariantGroup[];
 };
 
+// Sản phẩm như các trang nhận được từ lib/catalog.ts: danh mục có thể do admin tạo nên là chuỗi bất kỳ.
+export type CatalogProduct = Omit<Product, "category"> & { category: string; categoryLabel: string };
+export type Category = { id: string; label: string; short: string };
+
 export type VariantOption = { label: string; price?: number; soldOut?: boolean; image?: string };
 export type VariantGroup = { name: string; options: VariantOption[] };
 
 // Ảnh tạm cho sản phẩm chưa có ảnh. Có ảnh thật thì đặt vào public/images/ và sửa đường dẫn.
-const ANH_TAM = "/images/dang-cap-nhat.svg";
+export const ANH_TAM = "/images/dang-cap-nhat.svg";
 
 export const products: Product[] = [
   {
@@ -937,10 +942,6 @@ export const categories: { id: Product["category"] | "all"; label: string; short
   { id: "ghe-o-to", label: "Ghế ô tô trẻ em", short: "Ghế ô tô" },
 ];
 
-export function categoryLabel(id: Product["category"]) {
-  return categories.find((c) => c.id === id)?.label ?? "";
-}
-
 // Sản phẩm nổi bật trên trang chủ, theo đúng thứ tự này.
 export const featuredSlugs = [
   "pin-du-phong-20000mah-kem-2-cap",
@@ -954,16 +955,15 @@ export const featuredSlugs = [
 ];
 
 // Nhãn hiển thị trên ảnh sản phẩm.
-export function productBadge(p: Product) {
+export function productBadge(p: Pick<Product, "preorder" | "badge">) {
   return p.preorder ? "Hàng order" : p.badge;
 }
 
-export function getProduct(slug: string) {
-  return products.find((p) => p.slug === slug);
-}
+// Ảnh không đi qua bộ nén ảnh của Next: SVG, và ảnh ở web khác do admin dán link.
+export const skipOptimize = (src: string) => src.endsWith(".svg") || /^https?:/i.test(src);
 
 // Giá thấp nhất / cao nhất khi có phân loại khác giá.
-export function priceRange(p: Product): [number, number] {
+export function priceRange(p: Pick<Product, "price" | "variants">): [number, number] {
   const prices = (p.variants ?? [])
     .flatMap((g) => g.options.filter((o) => !o.soldOut).map((o) => o.price))
     .filter((x): x is number => !!x);

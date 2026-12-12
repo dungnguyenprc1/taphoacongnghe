@@ -474,3 +474,93 @@ a.hotline:hover b { color: var(--yellow); }
 
 /* iPhone tự phóng to khi ô nhập chữ nhỏ hơn 16px — giữ 16px trên điện thoại. */
 @media (max-width: 860px) { .search input { font-size: 16px; } }
+
+/* ---------- Tài khoản trên header ---------- */
+.account { position: relative; flex: none; }
+.account-btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 12px; border-radius: 999px; cursor: pointer;
+  background: var(--navy-2); border: 1px solid var(--navy-line); font-size: .85rem; font-weight: 600; white-space: nowrap; list-style: none;
+}
+.account-btn::-webkit-details-marker { display: none; }
+.account-btn:hover { border-color: var(--sky); }
+.account-text { max-width: 84px; overflow: hidden; text-overflow: ellipsis; }
+.account-who { margin: 0; padding: 6px 10px; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.account-who small { color: var(--muted); }
+.mobile-menu-panel button { padding: 9px 10px; border-radius: 6px; font-weight: 600; text-align: left; background: none; border: 0; cursor: pointer; }
+.mobile-menu-panel button:hover { background: var(--bg); }
+/* Có nút tài khoản thì menu và ô tìm kiếm thu gọn lại cho vừa một hàng */
+.header-inner:has(.account) { gap: 14px; }
+/* Danh mục do admin đặt tên nên có thể dài: mục không đủ chỗ rớt xuống dòng dưới và bị che, header không tràn */
+.header-inner:has(.account) .main-nav { flex-wrap: wrap; justify-content: flex-end; min-width: 0; height: 40px; overflow: hidden; }
+.header-inner:has(.account) .nav-link { padding-left: 7px; padding-right: 7px; }
+.header-inner:has(.account) .nav-link.active::after { left: 7px; right: 7px; }
+.header-inner:has(.account) .search-dark { width: 158px; }
+.header-inner:has(.account) .search-dark:focus-within { width: 158px; }
+@media (max-width: 1240px) { .account-btn { padding: 0 9px; } .account-text { display: none; } }
+@media (max-width: 1020px) {
+  .account { margin-left: auto; }
+  .account + .mobile-menu { margin-left: -8px; }
+  .account-btn { height: 42px; border-radius: 8px; padding: 0 10px; }
+}
+
+/* ---------- Form, đăng nhập, quản trị ---------- */
+.auth-card, .panel { background: #fff; box-shadow: var(--shadow); border-radius: var(--radius); padding: 26px 28px; }
+.auth-card { max-width: 440px; margin: 16px auto; }
+.auth-wide { max-width: 720px; }
+.auth-card h1 { font-size: 1.5rem; color: var(--navy); margin-bottom: 18px; }
+.auth-alt { margin: 18px 0 0; text-align: center; color: var(--muted); }
+.auth-alt a, .text-link { color: var(--blue); font-weight: 600; }
+.auth-alt a:hover, .text-link:hover { text-decoration: underline; }
+.text-link { background: none; border: 0; padding: 0; cursor: pointer; }
+.text-link.danger { color: var(--red); }
+.text-link:disabled, .btn:disabled { opacity: .5; cursor: not-allowed; }
+.panel { margin-bottom: 20px; }
+.panel h2 { font-size: 1.25rem; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
+.form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.field { margin-bottom: 14px; min-width: 0; }
+.field label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; }
+.field input, .field textarea, .field select, .admin-bar input, .admin-bar select {
+  width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid #c3c7d3; border-radius: 6px; padding: 9px 12px;
+}
+.field textarea { resize: vertical; display: block; }
+.field [aria-invalid="true"] { border-color: var(--red); }
+.field input:focus-visible, .field textarea:focus-visible, .field select:focus-visible, .admin-bar input:focus-visible, .admin-bar select:focus-visible { outline: 2px solid var(--sky); outline-offset: 0; }
+.field-error, .field-hint { font-size: .82rem; margin: 4px 0 0; }
+.field-error { color: var(--red); }
+.field-hint { color: var(--muted); }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; margin-bottom: 6px; }
+.check input { margin-top: 4px; }
+.break { overflow-wrap: anywhere; }
+.field .otp { font-size: 1.5rem; font-weight: 700; letter-spacing: .4em; text-align: center; }
+.otp-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 18px; font-size: .92rem; }
+.auth-card form .btn-xl { margin-top: 14px; }
+.terms-box { max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; padding: 12px 16px; margin: 10px 0 14px; font-size: .88rem; }
+.terms-box h3 { font-size: .92rem; margin: 10px 0 4px; }
+.terms-box ul { margin: 0; padding-left: 18px; }
+.alert { border-radius: 6px; padding: 10px 14px; margin: 0 0 16px; font-size: .92rem; }
+.alert-ok { background: #dcfce7; color: #14532d; }
+.alert-error { background: #fdeaea; color: #9b1c1c; }
+.alert-warn { background: var(--yellow-soft); }
+.admin-tabs { justify-content: flex-start; }
+.admin-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.admin-bar form { display: flex; gap: 8px; flex: 1 1 280px; }
+.admin-bar select { width: auto; max-width: 100%; }
+.table-wrap { overflow-x: auto; background: #fff; box-shadow: var(--shadow); border-radius: var(--radius); }
+.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.table th { text-align: left; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.table-img { width: 48px; height: 48px; object-fit: contain; display: block; }
+.cell-name { min-width: 220px; }
+.nowrap, .row-actions, .pill { white-space: nowrap; }
+.row-actions button + button { margin-left: 14px; }
+.pill { display: inline-block; font-size: .78rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; background: var(--line); color: #4a4f5e; }
+.pill-on { background: #dcfce7; color: #14532d; }
+.pager { display: flex; justify-content: space-between; gap: 12px; margin-top: 14px; color: var(--muted); font-size: .9rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* iPhone tự phóng to khi ô nhập chữ nhỏ hơn 16px */
+@media (max-width: 860px) {
+  .auth-card, .panel { padding: 20px 16px; }
+  .field input, .field textarea, .field select, .admin-bar input, .admin-bar select { font-size: 16px; }
+}

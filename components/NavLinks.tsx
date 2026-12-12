@@ -3,18 +3,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { categories } from "@/data/products";
+import type { Category } from "@/data/products";
 
-const links = [
+// Thanh menu chỉ đủ chỗ cho chừng này danh mục; phần còn lại có ở tab sản phẩm và cuối trang.
+const MAX_LINKS = 7;
+
+const buildLinks = (categories: Category[]) => [
   { key: "home", href: "/", label: "Trang chủ" },
-  ...categories.slice(1).map((c) => ({ key: c.id, href: `/?cat=${c.id}#san-pham`, label: c.short })),
+  ...categories.slice(0, MAX_LINKS).map((c) => ({ key: c.id, href: `/?cat=${c.id}#san-pham`, label: c.short })),
   { key: "contact", href: "#lien-he", label: "Liên hệ" },
 ];
 
-function Links({ active }: { active: string }) {
+type Props = { categories: Category[] };
+
+function Links({ active, categories }: Props & { active: string }) {
   return (
     <>
-      {links.map((l) => (
+      {buildLinks(categories).map((l) => (
         <Link key={l.key} href={l.href} className={l.key === active ? "nav-link active" : "nav-link"}>
           {l.label}
         </Link>
@@ -23,19 +28,19 @@ function Links({ active }: { active: string }) {
   );
 }
 
-function ActiveLinks() {
+function ActiveLinks({ categories }: Props) {
   const path = usePathname();
   const cat = useSearchParams().get("cat");
   const active = path !== "/" ? "" : cat ?? "home";
-  return <Links active={active} />;
+  return <Links active={active} categories={categories} />;
 }
 
 // Menu chính trên máy tính: chữ in hoa, mục đang xem tô xanh và gạch chân.
-export default function NavLinks() {
+export default function NavLinks({ categories }: Props) {
   return (
     <nav className="main-nav" aria-label="Danh mục">
-      <Suspense fallback={<Links active="" />}>
-        <ActiveLinks />
+      <Suspense fallback={<Links active="" categories={categories} />}>
+        <ActiveLinks categories={categories} />
       </Suspense>
     </nav>
   );

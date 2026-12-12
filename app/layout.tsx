@@ -5,6 +5,8 @@ import { GoogleAnalytics } from "@next/third-parties/google";
 import { shop, zaloUrl, siteUrl, telUrl, analytics } from "@/lib/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { apiEnabled } from "@/lib/catalog";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin", "vietnamese"], display: "swap" });
@@ -32,9 +34,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="vi" className={inter.className}>
       <body>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <AuthProvider enabled={apiEnabled}>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </AuthProvider>
         {/* Thanh liên hệ cố định ở đáy màn hình điện thoại */}
         <div className="mobile-bar">
           {zaloUrl && <a className="btn btn-zalo" href={zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a>}

@@ -1,0 +1,88 @@
+import { cache } from "react";
+import {
+  products as staticProducts, categories as staticCategories, ANH_TAM,
+  type CatalogProduct, type Category, type VariantGroup,
+} from "@/data/products";
+
+// Nguồn sản phẩm + danh mục của web. CHỈ dùng ở phía server (page, layout, sitemap).
+// - Có API_URL: lấy từ backend (hoc-be), admin sửa là web đổi theo. Có thêm đăng nhập và trang /admin.
+// - Không có API_URL: dùng data/products.ts như trước, không hiện phần đăng nhập.
+export const apiUrl = (process.env.API_URL ?? "").replace(/\/+$/, "");
+export const apiEnabled = !!apiUrl;
+
+// Route /api/revalidate xoá cache theo nhãn này ngay khi admin lưu.
+export const CATALOG_TAG = "catalog";
+// Giữ lâu để khách xem hàng không phải gọi API. Sửa thẳng trong database thì chậm nhất 1 ngày web mới đổi.
+const REVALIDATE_SECONDS = 24 * 60 * 60;
+
+export type Catalog = { products: CatalogProduct[]; categories: Category[] };
+
+type ApiCategory = { slug: string; name: string; shortName: string | null };
+type ApiProduct = {
+  slug: string; name: string; shortName: string | null; price: number; stock: number; images: string[];
+  category: { slug: string }; warranty: string | null; features: string[]; note: string | null;
+  description: string | null; preorder: string | null; badge: string | null; variants: VariantGroup[] | null;
+};
+
+async function getJson<T>(path: string): Promise<T> {
+  // Lỗi thì throw, không lặng lẽ quay về file tĩnh: nếu không, web sẽ hiện lại giá cũ và hàng đã ẩn.
+  // Trang đã tạo trước đó vẫn được Next phục vụ bình thường trong lúc API lỗi.
+  let res: Response;
+  try {
+    res = await fetch(`${apiUrl}/api/v1${path}`, { next: { revalidate: REVALIDATE_SECONDS, tags: [CATALOG_TAG] } });
+  } catch (cause) {
+    throw new Error(`Không kết nối được API tại ${apiUrl}. Bật API, hoặc bỏ API_URL để dùng dữ liệu tĩnh.`, { cause });
+  }
+  if (!res.ok) throw new Error(`API trả lỗi ${res.status} khi gọi ${path}`);
+  return (await res.json()).data;
+}
+
+async function fetchAllProducts() {
+  const all: ApiProduct[] = [];
+  for (let page = 1, pages = 1; page <= pages; page++) {
+    const data = await getJson<{ items: ApiProduct[]; pagination: { totalPages: number } }>(`/products?limit=100&page=${page}`);
+    all.push(...data.items);
+    pages = data.pagination.totalPages;
+  }
+  return all;
+}
+
+function staticCatalog(): Catalog {
+  const label = new Map<string, string>(staticCategories.map((c) => [c.id, c.label]));
+  return {
+    categories: staticCategories.filter((c) => c.id !== "all"),
+    products: staticProducts.map((p) => ({ ...p, categoryLabel: label.get(p.category) ?? "" })),
+  };
+}
+
+async function apiCatalog(): Promise<Catalog> {
+  const [cats, items] = await Promise.all([getJson<ApiCategory[]>("/categories"), fetchAllProducts()]);
+  const categories = cats.map((c) => ({ id: c.slug, label: c.name, short: c.shortName || c.name }));
+  const label = new Map(categories.map((c) => [c.id, c.label]));
+  return {
+    categories,
+    products: items
+      .filter((p) => label.has(p.category.slug)) // ẩn danh mục là ẩn luôn sản phẩm bên trong
+      .map((p) => ({
+        slug: p.slug,
+        name: p.name,
+        shortName: p.shortName || p.name,
+        price: p.price,
+        image: p.images[0] ?? ANH_TAM,
+        images: p.images.slice(1),
+        category: p.category.slug,
+        categoryLabel: label.get(p.category.slug)!,
+        warranty: p.warranty || "Liên hệ shop",
+        features: p.features,
+        note: p.note || undefined,
+        description: p.description || undefined,
+        preorder: p.preorder || undefined,
+        badge: p.badge || undefined,
+        inStock: p.stock > 0,
+        variants: p.variants ?? undefined,
+      })),
+  };
+}
+
+// cache(): header, footer và trang trong cùng một lượt dựng chỉ lấy dữ liệu một lần.
+export const getCatalog = cache(async (): Promise<Catalog> => (apiEnabled ? apiCatalog() : staticCatalog()));

@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Product, categories } from "@/data/products";
+import type { CatalogProduct, Category } from "@/data/products";
 import ProductCard from "./ProductCard";
 import { Arrow } from "./Icons";
 
@@ -14,15 +14,16 @@ const norm = (s: string) =>
 // Số sản phẩm hiện trước khi bấm "Xem tất cả".
 const PREVIEW = 12;
 
-function GridView({ products, cat, q, onCat }: {
-  products: Product[];
+function GridView({ products, categories, cat, q, onCat }: {
+  products: CatalogProduct[];
+  categories: Category[];
   cat: string;
   q: string;
   onCat?: (c: string) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
   const sorted = products;
-  let shown: Product[];
+  let shown: CatalogProduct[];
   if (q) {
     const words = norm(q).split(/\s+/).filter(Boolean);
     shown = sorted.filter((p) => {
@@ -45,7 +46,7 @@ function GridView({ products, cat, q, onCat }: {
       </div>
       {!q && (
         <div className="tabs" role="tablist">
-          {categories.map((c) => (
+          {[{ id: "all", label: "Tất cả" }, ...categories].map((c) => (
             <button
               key={c.id}
               role="tab"
@@ -76,7 +77,9 @@ function GridView({ products, cat, q, onCat }: {
   );
 }
 
-function GridWithParams({ products }: { products: Product[] }) {
+type Props = { products: CatalogProduct[]; categories: Category[] };
+
+function GridWithParams({ products, categories }: Props) {
   const params = useSearchParams();
   const router = useRouter();
   const cat = params.get("cat") ?? "all";
@@ -90,13 +93,13 @@ function GridWithParams({ products }: { products: Product[] }) {
   }, [q]);
   const setCat = (c: string) =>
     router.replace(c === "all" ? "/#san-pham" : `/?cat=${c}#san-pham`, { scroll: false });
-  return <GridView key={`${cat}|${q}`} products={products} cat={cat} q={q} onCat={setCat} />;
+  return <GridView key={`${cat}|${q}`} products={products} categories={categories} cat={cat} q={q} onCat={setCat} />;
 }
 
-export default function ProductGrid({ products }: { products: Product[] }) {
+export default function ProductGrid({ products, categories }: Props) {
   return (
-    <Suspense fallback={<GridView products={products} cat="all" q="" />}>
-      <GridWithParams products={products} />
+    <Suspense fallback={<GridView products={products} categories={categories} cat="all" q="" />}>
+      <GridWithParams products={products} categories={categories} />
     </Suspense>
   );
 }

@@ -32,6 +32,9 @@ export const analytics = {
 // Địa chỉ chính thức của web (có www). Dùng cho sitemap, canonical, dữ liệu cho Google.
 export const siteUrl = `https://www.${shop.domain}`;
 
+// Đường dẫn trong public/ -> link đầy đủ; ảnh ở web khác thì giữ nguyên.
+export const absUrl = (src: string) => (/^https?:/i.test(src) ? src : siteUrl + src);
+
 const digits = (s: string) => s.replace(/\D/g, "");
 
 export const zaloUrl = shop.zalo ? `https://zalo.me/${digits(shop.zalo)}` : "";

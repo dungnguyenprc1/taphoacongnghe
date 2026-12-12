@@ -14,7 +14,41 @@ npm run dev
 
 Mở http://localhost:3000
 
-## Sửa nội dung
+## Đăng nhập và quản trị (tùy chọn)
+
+Web chạy được ở 2 chế độ, tùy biến môi trường `API_URL`:
+
+| | Không có `API_URL` | Có `API_URL` |
+|---|---|---|
+| Sản phẩm, danh mục | file `data/products.ts` | database, qua API `hoc-be/taphoacongnghe` |
+| Đăng nhập, đăng ký, `/admin` | không có (404) | có |
+
+Chạy đủ trên máy:
+
+```
+# 1. API (thư mục hoc-be/taphoacongnghe)
+cp .env.example .env   # rồi đổi JWT_SECRET, ADMIN_PASSWORD
+npm run db:up
+npm run setup    # tạo database dientugiakho, nhập sản phẩm từ data/products.ts, tạo admin
+npm run dev      # cổng 3002
+
+# 2. Web (thư mục này)
+cp .env.example .env.local
+npm run dev           # cổng 3000
+```
+
+- **customer**: tự đăng ký ở `/dang-ky`, nhập mã OTP gửi về email thì tài khoản mới được tạo. Muốn gửi email thật thì điền `MAIL_FROM` và `BREVO_API_KEY` (hoặc `SMTP_*`) trong `hoc-be/taphoacongnghe/.env` rồi chạy lại API; để trống thì mã hiện ngay trên trang (chỉ khi dev). Form đăng ký không bao giờ tạo được admin.
+- **admin**: tài khoản `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `hoc-be/taphoacongnghe/.env`. Vào `/admin` để thêm, sửa, ẩn sản phẩm và danh mục; web cập nhật ngay sau khi lưu. Khách chỉ xem hàng thì nhận trang tạo sẵn, không gọi API; nếu sửa thẳng trong database thì web chậm nhất 1 ngày mới đổi.
+- **tester**: tài khoản `TESTER_EMAIL` / `TESTER_PASSWORD`. Xem được `/admin`, kể cả hàng đang ẩn, nhưng không sửa được gì và không xem được khách hàng, đơn hàng.
+
+Khi đã dùng API thì sửa sản phẩm ở `/admin`, sửa `data/products.ts` không còn tác dụng. Trang admin chưa sửa được phân loại
+(màu, loại) và chưa tải ảnh lên được: ảnh phải là link, hoặc file đã có trong `public/images/`.
+
+Đưa lên mạng: cần một nơi chạy API và PostgreSQL, rồi đặt `API_URL` trên Vercel. Phía API đặt `NODE_ENV=production`,
+`CORS_ORIGIN=https://www.dientugiakho.com`, `TRUST_PROXY` đúng số lớp proxy (sai thì mọi khách bị tính chung một IP khi
+giới hạn số lần đăng nhập), và đổi `ADMIN_PASSWORD`, `JWT_SECRET`.
+
+## Sửa nội dung (khi không dùng API)
 
 | Muốn sửa | File |
 |---|---|
