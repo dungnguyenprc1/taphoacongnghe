@@ -17,7 +17,6 @@ export default function ProductCard({ product, tone = "light" }: { product: Cata
         {badge && <span className="badge">{badge}</span>}
       </Link>
       <div className="card-body">
-        <Link href={`/?cat=${product.category}#san-pham`} className="card-cat">{product.categoryLabel}</Link>
         <h3><Link href={href}>{product.name}</Link></h3>
         <p className="price">{min !== max && <span className="price-from">Từ </span>}{formatPrice(min)}</p>
         <CopyOrderLink className="btn btn-contact" href={shop.messenger} message={orderMessage({ ...product, price: min })}>
