@@ -6,6 +6,7 @@ import { shop, zaloUrl, siteUrl, telUrl, analytics } from "@/lib/config";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import { ChatWidget } from "@/components/chat/ChatWidget";
 import { apiEnabled } from "@/lib/catalog";
 import "./globals.css";
 
@@ -38,17 +39,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Header />
           <main>{children}</main>
           <Footer />
+          {/* Trợ lý tư vấn bằng AI, cần backend (API_URL) */}
+          {apiEnabled && <ChatWidget />}
         </AuthProvider>
         {/* Thanh liên hệ cố định ở đáy màn hình điện thoại */}
         <div className="mobile-bar">
           {zaloUrl && <a className="btn btn-zalo" href={zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a>}
           <a className="btn btn-primary" href={shop.messenger} target="_blank" rel="noopener noreferrer">Messenger</a>
         </div>
-        {/* Microsoft Clarity. Không tải trên máy chủ shop (đã chạy localStorage.setItem('owner','1')). */}
+        {/* Microsoft Clarity. Chỉ tải trên web thật (không đếm localhost, bản xem trước của Vercel)
+            và không tải trên máy chủ shop (đã chạy localStorage.setItem('owner','1')). */}
         {analytics.clarityId && (
           <Script id="ms-clarity" strategy="afterInteractive">
             {`var isOwner=false;try{isOwner=localStorage.getItem('owner')==='1'}catch(e){}
-if(!isOwner){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(analytics.clarityId)});}`}
+var isLive=[${JSON.stringify(shop.domain)},${JSON.stringify("www." + shop.domain)}].indexOf(location.hostname)>=0;
+if(isLive&&!isOwner){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(analytics.clarityId)});}`}
           </Script>
         )}
       </body>

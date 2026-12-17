@@ -6,6 +6,7 @@ import { Bolt, Menu } from "./Icons";
 import SearchBox from "./SearchBox";
 import NavLinks from "./NavLinks";
 import AccountMenu from "./auth/AccountMenu";
+import CartLink from "./cart/CartLink";
 
 export default async function Header() {
   const { categories } = await getCatalog();
@@ -19,6 +20,7 @@ export default async function Header() {
           </Link>
           <NavLinks categories={categories} />
           <SearchBox className="search search-dark" placeholder="Tìm sản phẩm..." />
+          {apiEnabled && <CartLink />}
           {apiEnabled && <AccountMenu />}
           <details className="mobile-menu">
             <summary aria-label="Mở menu"><Menu /></summary>

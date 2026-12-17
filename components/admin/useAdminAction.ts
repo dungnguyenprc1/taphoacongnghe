@@ -33,8 +33,9 @@ export function useAdminAction() {
     if (err instanceof ApiError && (err.status === 401 || err.status === 403)) refresh();
   }, [refresh]);
 
-  // Ném lại lỗi để form hiện lỗi theo từng ô
-  const save = useCallback(async (path: string, method: "POST" | "PATCH" | "DELETE", body: unknown, done: string) => {
+  // Ném lại lỗi để form hiện lỗi theo từng ô.
+  // waitStorefront = false: thay đổi không hiện trên web bán hàng (đơn hàng), chỉ cập nhật tồn kho ở nền
+  const save = useCallback(async (path: string, method: "POST" | "PATCH" | "DELETE", body: unknown, done: string, waitStorefront = true) => {
     setError("");
     setNotice("");
     try {
@@ -42,6 +43,11 @@ export function useAdminAction() {
     } catch (err) {
       fail(err);
       throw err;
+    }
+    if (!waitStorefront) {
+      void refreshStorefront();
+      setNotice(done);
+      return;
     }
     const fresh = await refreshStorefront();
     router.refresh(); // bỏ các trang cũ trình duyệt đang giữ

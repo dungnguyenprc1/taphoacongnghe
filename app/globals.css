@@ -564,3 +564,99 @@ a.hotline:hover b { color: var(--yellow); }
   .auth-card, .panel { padding: 20px 16px; }
   .field input, .field textarea, .field select, .admin-bar input, .admin-bar select { font-size: 16px; }
 }
+
+/* ---------- Giỏ hàng và đơn hàng ---------- */
+.cart-link { position: relative; flex: none; }
+.cart-count {
+  position: absolute; top: -6px; right: -6px; min-width: 20px; padding: 0 5px; border-radius: 999px;
+  background: var(--yellow); color: #000; font-size: .72rem; font-weight: 700; line-height: 20px; text-align: center;
+}
+.cart-box { margin-bottom: 18px; padding: 14px 16px; border: 1px dashed #c3c8d8; border-radius: 6px; }
+.cart-box .field-hint { margin: 0 0 10px; }
+.cart-added { margin: 0; font-size: .9rem; }
+.cart-added:not(:empty) { margin-top: 10px; }
+.checkout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+.cart-lines { list-style: none; margin: 0; padding: 0; }
+.cart-line { display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.cart-line:first-child { padding-top: 0; }
+.cart-line > b { margin-left: auto; }
+.cart-img { flex: none; width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.cart-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; overflow-wrap: anywhere; }
+.cart-info small { color: var(--muted); }
+.cart-info .field-error { color: var(--red); font-weight: 600; }
+.cart-controls { display: flex; align-items: center; gap: 16px; margin-top: 8px; font-size: .9rem; }
+.qty { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; }
+.qty button { width: 36px; height: 36px; border: 0; background: none; font-size: 1.1rem; cursor: pointer; }
+.qty button:disabled { opacity: .35; cursor: not-allowed; }
+.qty span { min-width: 28px; text-align: center; font-weight: 600; }
+.pay-methods { border: 0; margin: 4px 0 16px; padding: 0; }
+.pay-methods legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+.pay-methods label { display: flex; align-items: center; gap: 8px; padding: 8px 0; cursor: pointer; }
+.totals { margin: 14px 0; }
+.totals div { display: flex; justify-content: space-between; gap: 16px; padding: 4px 0; }
+.totals dt { color: var(--muted); flex: none; }
+.totals dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.totals .total { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 10px; font-weight: 800; font-size: 1.1rem; }
+.totals .total dt { color: inherit; }
+.pay-box img { display: block; margin: 0 auto; }
+.pay-box .field-hint { text-align: center; }
+.order-head { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.order-head h1 { margin: 0; font-size: 1.4rem; color: var(--navy); }
+.order-contact { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.form-actions .text-link { padding: 10px 4px; }
+@media (max-width: 860px) {
+  .checkout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .cart-img { width: 56px; height: 56px; }
+}
+@media (max-width: 1020px) { .cart-link { margin-left: auto; } .cart-link + .account { margin-left: -6px; } }
+/* Có thêm nút giỏ hàng: thu ô tìm kiếm để menu vẫn đủ mục */
+@media (min-width: 1021px) {
+  .header-inner:has(.cart-link) { gap: 10px; }
+  .header-inner:has(.cart-link) .search-dark, .header-inner:has(.cart-link) .search-dark:focus-within { width: 118px; }
+  .header-inner:has(.cart-link) .account-text { display: none; }
+}
+
+/* ---------- Trợ lý chat ---------- */
+.chat-fab {
+  position: fixed; right: 20px; bottom: 20px; z-index: 40; display: flex; align-items: center; gap: 8px;
+  border: 0; border-radius: 999px; padding: 12px 18px; background: var(--navy); color: #fff; font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .25); cursor: pointer;
+}
+.chat-fab svg { color: var(--yellow); }
+.chat-fab:hover { background: var(--navy-2); }
+.chat-panel {
+  position: fixed; right: 20px; bottom: 20px; z-index: 45; width: 380px; height: min(600px, calc(100vh - 40px));
+  display: flex; flex-direction: column; background: #fff; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, .3);
+}
+.chat-head { display: flex; align-items: center; gap: 6px; padding: 12px 12px 12px 16px; background: var(--navy); color: #fff; }
+.chat-head > div { flex: 1; min-width: 0; }
+.chat-head b { display: block; }
+.chat-head small { display: block; color: #c9c9e6; font-size: .75rem; }
+.chat-head-btn { border: 0; background: transparent; color: #fff; cursor: pointer; padding: 6px 8px; border-radius: 6px; font-size: .8rem; }
+.chat-head-btn:hover { background: var(--navy-line); }
+.chat-close { font-size: 1.5rem; line-height: 1; }
+.chat-list { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--bg); }
+.chat-msg { margin: 0; padding: 9px 12px; border-radius: 12px; max-width: 85%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .92rem; }
+.chat-bot { background: #fff; align-self: flex-start; border-bottom-left-radius: 4px; }
+.chat-bot a { color: var(--blue); text-decoration: underline; }
+.chat-me { background: var(--yellow-soft); align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-suggest { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-suggest button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
+.chat-suggest button:hover { border-color: var(--navy); }
+.chat-typing { display: flex; gap: 4px; padding: 13px 14px; }
+.chat-typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: chat-dot 1s infinite ease-in-out; }
+.chat-typing span:nth-child(2) { animation-delay: .15s; }
+.chat-typing span:nth-child(3) { animation-delay: .3s; }
+@keyframes chat-dot { 0%, 80%, 100% { opacity: .3; } 40% { opacity: 1; } }
+.chat-error { margin: 0; color: var(--red); font-size: .85rem; }
+.chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+.chat-form textarea {
+  flex: 1; resize: none; border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; font: inherit; font-size: 16px;
+  max-height: 120px; field-sizing: content;
+}
+.chat-form .btn { padding: 0 16px; }
+@media (max-width: 860px) {
+  .chat-fab { bottom: calc(84px + env(safe-area-inset-bottom)); right: 14px; padding: 11px 15px; }
+  .chat-panel { inset: 0; width: auto; height: 100dvh; border-radius: 0; z-index: 60; }
+}

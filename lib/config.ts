@@ -29,6 +29,10 @@ export const analytics = {
   clarityId: "zrb7k3rq54",
 };
 
+// Giỏ hàng và đặt hàng đang chạy thử: false = chỉ admin và tester thấy, true = mở cho mọi khách (cần đăng nhập khi đặt).
+// Khi mở, đổi cả ORDERS_PUBLIC của backend; backend mới là nơi chặn thật.
+export const checkoutPublic = false;
+
 // Địa chỉ chính thức của web (có www). Dùng cho sitemap, canonical, dữ liệu cho Google.
 export const siteUrl = `https://www.${shop.domain}`;
 

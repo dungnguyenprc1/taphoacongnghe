@@ -6,6 +6,7 @@ import { shop, zaloUrl, telUrl, orderMessage } from "@/lib/config";
 import CopyOrderLink from "./CopyOrderLink";
 import { GALLERY_EVENT } from "./ProductGallery";
 import { CartPlus } from "./Icons";
+import AddToCart from "./cart/AddToCart";
 
 // Giá + chọn phân loại + nút đặt hàng. children = phần mô tả nằm giữa giá và nút.
 export default function BuyBox({ product, status, children }: { product: CatalogProduct; status: string; children?: React.ReactNode }) {
@@ -68,6 +69,7 @@ export default function BuyBox({ product, status, children }: { product: Catalog
           {missing.length > 0 && <p className="variant-error">Vui lòng chọn {missing.join(", ").toLowerCase()} trước khi đặt hàng.</p>}
         </div>
       )}
+      <AddToCart slug={product.slug} options={picked} soldOut={!product.inStock} ready={canOrder} />
       <div className="order-buttons">
         <div className="order-row">
           {zaloUrl && (

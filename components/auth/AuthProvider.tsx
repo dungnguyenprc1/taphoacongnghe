@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
+import { checkoutPublic } from "@/lib/config";
 
 export type Role = "customer" | "tester" | "admin";
 export type User = { id: string; name: string; email: string; role: Role; mustAcceptTerms: boolean };
@@ -11,6 +12,9 @@ export const ROLE_LABEL: Record<Role, string> = { customer: "Khách hàng", test
 // tester xem được trang quản trị, chỉ admin mới sửa được. Backend kiểm tra lại ở từng API.
 export const canViewAdmin = (u: User | null) => u?.role === "admin" || u?.role === "tester";
 export const canEditAdmin = (u: User | null) => u?.role === "admin";
+
+// Giỏ hàng đang chạy thử thì chỉ admin và tester thấy
+export const canUseCart = (u: User | null) => checkoutPublic || canViewAdmin(u);
 
 type Auth = {
   user: User | null;
@@ -39,7 +43,7 @@ function maybeSignedIn() {
   }
 }
 // Các trang này luôn hỏi server, nhờ vậy API đang ngủ cũng được đánh thức trước khi khách bấm đăng nhập.
-const ACCOUNT_PAGES = /^\/(admin|dang-nhap|dang-ky|dong-y-dieu-khoan)(\/|$)/;
+const ACCOUNT_PAGES = /^\/(admin|dang-nhap|dang-ky|dong-y-dieu-khoan|gio-hang|don-hang)(\/|$)/;
 
 // enabled = false khi web chạy không có backend: không gọi API, coi như khách.
 export function AuthProvider({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {

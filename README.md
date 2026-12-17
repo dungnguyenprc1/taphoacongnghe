@@ -39,7 +39,9 @@ npm run dev           # cổng 3000
 
 - **customer**: tự đăng ký ở `/dang-ky`, nhập mã OTP gửi về email thì tài khoản mới được tạo. Muốn gửi email thật thì điền `MAIL_FROM` và `BREVO_API_KEY` (hoặc `SMTP_*`) trong `hoc-be/taphoacongnghe/.env` rồi chạy lại API; để trống thì mã hiện ngay trên trang (chỉ khi dev). Form đăng ký không bao giờ tạo được admin.
 - **admin**: tài khoản `ADMIN_EMAIL` / `ADMIN_PASSWORD` trong `hoc-be/taphoacongnghe/.env`. Vào `/admin` để thêm, sửa, ẩn sản phẩm và danh mục; web cập nhật ngay sau khi lưu. Khách chỉ xem hàng thì nhận trang tạo sẵn, không gọi API; nếu sửa thẳng trong database thì web chậm nhất 1 ngày mới đổi.
-- **tester**: tài khoản `TESTER_EMAIL` / `TESTER_PASSWORD`. Xem được `/admin`, kể cả hàng đang ẩn, nhưng không sửa được gì và không xem được khách hàng, đơn hàng.
+- **tester**: tài khoản `TESTER_EMAIL` / `TESTER_PASSWORD`. Xem được `/admin`, kể cả hàng đang ẩn, nhưng không sửa được gì. Được dùng giỏ hàng và đặt đơn thử; xem được đơn của người khác nhưng tên, số điện thoại, địa chỉ bị che.
+
+Giỏ hàng (`/gio-hang`), đơn hàng (`/don-hang`) và `/admin/don-hang` đang chạy thử, **chỉ admin và tester thấy**. Để mở cho khách: đổi `checkoutPublic` trong `lib/config.ts` thành `true` và đặt `ORDERS_PUBLIC=true` cho API. Tài khoản nhận chuyển khoản (mã QR) đặt bằng các biến `BANK_*` của API.
 
 Khi đã dùng API thì sửa sản phẩm ở `/admin`, sửa `data/products.ts` không còn tác dụng. Trang admin chưa sửa được phân loại
 (màu, loại) và chưa tải ảnh lên được: ảnh phải là link, hoặc file đã có trong `public/images/`.

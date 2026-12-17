@@ -41,6 +41,13 @@ export const CartPlus = ({ size = 16, className }: P) => (
   </svg>
 );
 
+export const Cart = ({ size = 20, className }: P) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true" fill="none">
+    <path d="M2 3h3l2.6 11.5h10.6L21 6.5H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="9" cy="19.5" r="1.6" fill="currentColor" /><circle cx="17" cy="19.5" r="1.6" fill="currentColor" />
+  </svg>
+);
+
 export const Phone = ({ size = 22, className }: P) => (
   <svg width={size} height={size} viewBox="0 0 24 24" className={className} aria-hidden="true">
     <path

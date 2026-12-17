@@ -12,9 +12,13 @@ export class ApiError extends Error {
   }
 
   // { email: "...", images: "..." } để hiện lỗi dưới từng ô. Lỗi của phần tử "images.0" tính cho ô "images".
-  fieldErrors() {
+  // group: tên nhóm bọc ngoài, vd. "shippingAddress" thì "shippingAddress.phone" tính cho ô "phone".
+  fieldErrors(group = "") {
     const out: Record<string, string> = {};
-    for (const d of this.details) out[d.field.split(".")[0]] ??= d.message;
+    for (const d of this.details) {
+      const path = group && d.field.startsWith(`${group}.`) ? d.field.slice(group.length + 1) : d.field;
+      out[path.split(".")[0]] ??= d.message;
+    }
     return out;
   }
 }

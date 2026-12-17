@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { errorMessage } from "@/lib/api";
 import { User as UserIcon } from "../Icons";
-import { canViewAdmin, ROLE_LABEL, useAuth } from "./AuthProvider";
+import { canUseCart, canViewAdmin, ROLE_LABEL, useAuth } from "./AuthProvider";
 
 // Góc phải header: khách thấy "Đăng nhập", người đã đăng nhập thấy tên và menu tài khoản.
 export default function AccountMenu() {
@@ -32,8 +32,10 @@ export default function AccountMenu() {
           <>
             <Link href="/admin">Sản phẩm</Link>
             <Link href="/admin/danh-muc">Danh mục</Link>
+            <Link href="/admin/don-hang">Đơn hàng</Link>
           </>
         )}
+        {canUseCart(user) && <Link href="/don-hang">Đơn của tôi</Link>}
         <button type="button" onClick={() => signOut().catch((e) => alert(errorMessage(e)))}>Đăng xuất</button>
       </div>
     </details>
