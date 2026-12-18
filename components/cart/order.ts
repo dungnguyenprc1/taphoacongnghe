@@ -9,6 +9,7 @@ export type Order = {
   subtotal: number; shippingFee: number; total: number;
   paymentMethod: PaymentMethod; isPaid: boolean; paidAt: string | null; note: string | null;
   shippingAddress: { fullName: string; phone: string; street: string; ward?: string; city: string };
+  supplierOrdered?: boolean; // đã đặt DropBuy chưa, chỉ có ở danh sách đơn của trang quản trị
   items: { id: string; name: string; variant: string | null; price: number; image: string | null; quantity: number }[];
 };
 export type OrderDetail = Order & {

@@ -11,7 +11,7 @@ export default function OrdersTable({ data, base, onPage, showCustomer = false }
     <>
       <div className="table-wrap">
         <table className="table">
-          <thead><tr><th>Mã đơn</th><th>Ngày đặt</th>{showCustomer && <th>Khách</th>}<th>Sản phẩm</th><th>Tổng</th><th>Trạng thái</th><th>Thanh toán</th></tr></thead>
+          <thead><tr><th>Mã đơn</th><th>Ngày đặt</th>{showCustomer && <th>Khách</th>}<th>Sản phẩm</th><th>Tổng</th><th>Trạng thái</th><th>Thanh toán</th>{showCustomer && <th>DropBuy</th>}</tr></thead>
           <tbody>
             {data.items.map((o) => (
               <tr key={o.id}>
@@ -22,6 +22,7 @@ export default function OrdersTable({ data, base, onPage, showCustomer = false }
                 <td className="nowrap">{formatPrice(o.total)}</td>
                 <td><span className={`pill ${o.status === "delivered" ? "pill-on" : ""}`}>{STATUS_LABEL[o.status]}</span></td>
                 <td><span className={`pill ${o.isPaid ? "pill-on" : ""}`}>{paidLabel(o)}</span></td>
+                {showCustomer && <td>{o.supplierOrdered ? <span className="pill pill-on">Đã đặt</span> : o.status === "pending" ? <span className="pill">Chưa đặt</span> : "—"}</td>}
               </tr>
             ))}
           </tbody>

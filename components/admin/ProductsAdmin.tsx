@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { formatPrice } from "@/data/products";
+import ProductSources from "./ProductSources";
 import ProductForm, { type AdminProduct } from "./ProductForm";
 import { useAdminAction, type AdminCategory } from "./useAdminAction";
 
@@ -14,6 +15,8 @@ export default function ProductsAdmin() {
   const [query, setQuery] = useState({ q: "", categoryId: "", page: 1 });
   const [data, setData] = useState<Page | null>(null);
   const [form, setForm] = useState<{ product: AdminProduct | null } | null>(null); // null = đang xem danh sách
+  const [sourceOf, setSourceOf] = useState<AdminProduct | null>(null); // đang sửa nguồn DropBuy của sản phẩm này
+  const [sourceNotice, setSourceNotice] = useState("");
 
   const load = useCallback(() => {
     const params = new URLSearchParams({ page: String(query.page), limit: "20" });
@@ -44,6 +47,7 @@ export default function ProductsAdmin() {
   }
 
   async function toggle(p: AdminProduct) {
+    setSourceNotice("");
     try {
       await save(`/products/${p.id}`, "PATCH", { isActive: !p.isActive }, p.isActive ? `Đã ẩn “${p.name}”` : `Đã hiện lại “${p.name}”`);
       await reload();
@@ -54,7 +58,7 @@ export default function ProductsAdmin() {
 
   const messages = (
     <>
-      {notice && <p className="alert alert-ok" role="status">{notice}</p>}
+      {(sourceNotice || notice) && <p className="alert alert-ok" role="status">{sourceNotice || notice}</p>}
       {error && <p className="alert alert-error" role="alert">{error}</p>}
     </>
   );
@@ -68,6 +72,11 @@ export default function ProductsAdmin() {
     );
   }
 
+  if (sourceOf) {
+    const done = (message: string) => { setSourceNotice(message); setSourceOf(null); window.scrollTo({ top: 0 }); };
+    return <ProductSources product={sourceOf} onDone={done} onCancel={() => setSourceOf(null)} />;
+  }
+
   return (
     <>
       <div className="admin-bar">
@@ -79,7 +88,7 @@ export default function ProductsAdmin() {
           <option value="">Tất cả danh mục</option>
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
-        {canEdit && <button type="button" className="btn btn-primary" disabled={!categories.length} onClick={() => setForm({ product: null })}>Thêm sản phẩm</button>}
+        {canEdit && <button type="button" className="btn btn-primary" disabled={!categories.length} onClick={() => { setSourceNotice(""); setForm({ product: null }); }}>Thêm sản phẩm</button>}
       </div>
       {messages}
       {!data ? !error && <p className="empty">Đang tải…</p> : data.items.length === 0 ? <p className="empty">Không có sản phẩm phù hợp.</p> : (
@@ -97,7 +106,8 @@ export default function ProductsAdmin() {
                     <td>{p.stock}</td>
                     <td><span className={p.isActive ? "pill pill-on" : "pill"}>{p.isActive ? "Đang hiện" : "Đang ẩn"}</span></td>
                     {canEdit && <td className="row-actions">
-                      <button type="button" className="text-link" disabled={!categories.length} onClick={() => { setForm({ product: p }); window.scrollTo({ top: 0 }); }}>Sửa</button>
+                      <button type="button" className="text-link" disabled={!categories.length} onClick={() => { setSourceNotice(""); setForm({ product: p }); window.scrollTo({ top: 0 }); }}>Sửa</button>
+                      <button type="button" className="text-link" onClick={() => { setSourceNotice(""); setSourceOf(p); window.scrollTo({ top: 0 }); }}>Nguồn</button>
                       <button type="button" className="text-link" onClick={() => toggle(p)}>{p.isActive ? "Ẩn" : "Hiện"}</button>
                     </td>}
                   </tr>

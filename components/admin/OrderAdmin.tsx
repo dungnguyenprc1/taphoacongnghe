@@ -6,6 +6,7 @@ import { formatPrice } from "@/data/products";
 import OrderView from "../cart/OrderView";
 import type { OrderDetail } from "../cart/order";
 import { canEditAdmin, useAuth } from "../auth/AuthProvider";
+import SupplierPanel from "./SupplierPanel";
 import { useAdminAction } from "./useAdminAction";
 
 export default function OrderAdmin({ id }: { id: string }) {
@@ -13,7 +14,7 @@ export default function OrderAdmin({ id }: { id: string }) {
   return (
     <div data-clarity-mask="true">
       <p className="crumbs"><Link href="/admin/don-hang">‹ Tất cả đơn hàng</Link></p>
-      <OrderView id={id} manage actions={canEditAdmin(user) ? (order, reload) => <Actions order={order} reload={reload} /> : undefined} />
+      <OrderView id={id} manage actions={canEditAdmin(user) ? (order, reload) => <><SupplierPanel order={order} /><Actions order={order} reload={reload} /></> : undefined} />
     </div>
   );
 }

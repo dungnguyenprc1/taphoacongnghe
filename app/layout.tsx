@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { shop, zaloUrl, siteUrl, telUrl, analytics } from "@/lib/config";
+import { trackingGuard } from "@/lib/tracking";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={inter.className}>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: trackingGuard }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />
         <AuthProvider enabled={apiEnabled}>
           <Header />
@@ -47,13 +49,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {zaloUrl && <a className="btn btn-zalo" href={zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a>}
           <a className="btn btn-primary" href={shop.messenger} target="_blank" rel="noopener noreferrer">Messenger</a>
         </div>
-        {/* Microsoft Clarity. Chỉ tải trên web thật (không đếm localhost, bản xem trước của Vercel)
-            và không tải trên máy chủ shop (đã chạy localStorage.setItem('owner','1')). */}
+        {/* Microsoft Clarity. Không tải với chủ shop và ngoài web thật, xem lib/tracking.ts */}
         {analytics.clarityId && (
           <Script id="ms-clarity" strategy="afterInteractive">
-            {`var isOwner=false;try{isOwner=localStorage.getItem('owner')==='1'}catch(e){}
-var isLive=[${JSON.stringify(shop.domain)},${JSON.stringify("www." + shop.domain)}].indexOf(location.hostname)>=0;
-if(isLive&&!isOwner){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(analytics.clarityId)});}`}
+            {`if(!window.noTracking){(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script",${JSON.stringify(analytics.clarityId)});}`}
           </Script>
         )}
       </body>

@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { usePathname } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import { checkoutPublic } from "@/lib/config";
+import { stopTrackingOwner } from "@/lib/tracking";
 
 export type Role = "customer" | "tester" | "admin";
 export type User = { id: string; name: string; email: string; role: Role; mustAcceptTerms: boolean };
@@ -54,6 +55,7 @@ export function AuthProvider({ enabled, children }: { enabled: boolean; children
 
   const setUser = useCallback((u: User | null) => {
     setHint(!!u);
+    if (u?.role === "admin") stopTrackingOwner();
     setUserState(u);
   }, []);
 

@@ -43,6 +43,9 @@ npm run dev           # cổng 3000
 
 Giỏ hàng (`/gio-hang`), đơn hàng (`/don-hang`) và `/admin/don-hang` đang chạy thử, **chỉ admin và tester thấy**. Để mở cho khách: đổi `checkoutPublic` trong `lib/config.ts` thành `true` và đặt `ORDERS_PUBLIC=true` cho API. Tài khoản nhận chuyển khoản (mã QR) đặt bằng các biến `BANK_*` của API.
 
+Đặt hàng DropBuy bán tự động (chỉ admin): ở `/admin` bấm **Nguồn** để gắn link DropBuy, kho, phân loại, giá vốn cho sản phẩm. Trang chi tiết đơn trong
+`/admin/don-hang` có link mở đúng sản phẩm, nút chép thông tin khách, lãi dự kiến và ô ghi mã đơn DropBuy. Giá vốn không bao giờ ra web bán hàng.
+
 Khi đã dùng API thì sửa sản phẩm ở `/admin`, sửa `data/products.ts` không còn tác dụng. Trang admin chưa sửa được phân loại
 (màu, loại) và chưa tải ảnh lên được: ảnh phải là link, hoặc file đã có trong `public/images/`.
 

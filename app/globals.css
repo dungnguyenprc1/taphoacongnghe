@@ -562,6 +562,11 @@ a.hotline:hover b { color: var(--yellow); }
   .field input, .field textarea, .field select, .admin-bar input, .admin-bar select { font-size: 16px; }
 }
 
+.panel h3 { font-size: 1rem; margin: 18px 0 8px; }
+.source-row { border-top: 1px solid var(--line); padding: 10px 0; }
+.source-row summary { font-weight: 600; cursor: pointer; }
+.source-row[open] summary { margin-bottom: 10px; }
+
 /* ---------- Giỏ hàng và đơn hàng ---------- */
 .cart-link { position: relative; flex: none; }
 .cart-count {
