@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { featuredSlugs, skipOptimize, type CatalogProduct, type Category } from "@/data/products";
+import { featuredSlugs, skipOptimize, type CatalogProduct, type CatalogCategory } from "@/data/products";
 import { getCatalog } from "@/lib/catalog";
+import { categoryPath } from "@/lib/slug";
 import { shop } from "@/lib/config";
 import ProductGrid from "@/components/ProductGrid";
 import ProductCard from "@/components/ProductCard";
@@ -26,7 +27,7 @@ async function getHomeData() {
 
   const categorySections = sectionIds
     .map((id) => categories.find((c) => c.id === id))
-    .filter((c): c is Category => !!c)
+    .filter((c): c is CatalogCategory => !!c)
     .map((c) => ({ ...c, items: products.filter((p) => p.category === c.id).slice(0, 4) }))
     .filter((s) => s.items.length);
 
@@ -46,12 +47,12 @@ const steps = [
   { title: "Nhận hàng COD", text: "Kiểm tra hàng rồi mới thanh toán" },
 ];
 
-function CategorySection({ id, label, items }: Category & { items: CatalogProduct[] }) {
+function CategorySection({ items, ...c }: CatalogCategory & { items: CatalogProduct[] }) {
   return (
     <section className="container section">
       <div className="cat-head">
-        <h2>{label}</h2>
-        <Link href={`/?cat=${id}#san-pham`} className="see-all">Xem tất cả <Arrow /></Link>
+        <h2>{c.label}</h2>
+        <Link href={categoryPath(c)} className="see-all">Xem tất cả <Arrow /></Link>
       </div>
       <div className="grid">
         {items.map((p) => <ProductCard key={p.slug} product={p} />)}
@@ -89,7 +90,7 @@ export default async function HomePage() {
       <section className="container section">
         <div className="cat-tiles">
           {categoryCards.map((c, i) => (
-            <Link key={c.id} href={`/?cat=${c.id}#san-pham`} className={`cat-tile cat-tile-${i}`}>
+            <Link key={c.id} href={categoryPath(c)} className={`cat-tile cat-tile-${i}`}>
               <span className="cat-tile-img">
                 {c.image && <Image src={c.image} alt="" fill unoptimized={skipOptimize(c.image)} sizes="(max-width: 860px) 40vw, 220px" />}
               </span>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
 import { apiEnabled, getCatalog } from "@/lib/catalog";
 import { policies } from "@/data/policies";
+import { categoryPath } from "@/lib/slug";
 import { Bolt, Menu } from "./Icons";
 import SearchBox from "./SearchBox";
 import NavLinks from "./NavLinks";
@@ -27,7 +28,7 @@ export default async function Header() {
             <nav className="mobile-menu-panel">
               <p className="menu-title">Danh mục</p>
               {categories.map((c) => (
-                <Link key={c.id} href={`/?cat=${c.id}#san-pham`}>{c.label}</Link>
+                <Link key={c.id} href={categoryPath(c)}>{c.label}</Link>
               ))}
               <p className="menu-title">Hỗ trợ</p>
               {policies.filter((p) => ["huong-dan-mua-hang", "chinh-sach-doi-tra", "chinh-sach-bao-hanh"].includes(p.slug)).map((p) => (

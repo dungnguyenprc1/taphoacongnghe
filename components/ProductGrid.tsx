@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import type { CatalogProduct, Category } from "@/data/products";
 import ProductCard from "./ProductCard";
 import { Arrow } from "./Icons";
@@ -14,14 +14,14 @@ const norm = (s: string) =>
 // Số sản phẩm hiện trước khi bấm "Xem tất cả".
 const PREVIEW = 12;
 
-function GridView({ products, categories, cat, q, onCat }: {
+function GridView({ products, categories, q }: {
   products: CatalogProduct[];
   categories: Category[];
-  cat: string;
   q: string;
-  onCat?: (c: string) => void;
 }) {
   const [showAll, setShowAll] = useState(false);
+  // Lọc theo tab ngay trên trang chủ, không đổi URL. Mỗi danh mục còn có trang riêng /danh-muc/<slug>.
+  const [cat, setCat] = useState("all");
   const sorted = products;
   let shown: CatalogProduct[];
   if (q) {
@@ -52,7 +52,7 @@ function GridView({ products, categories, cat, q, onCat }: {
               role="tab"
               aria-selected={cat === c.id}
               className={cat === c.id ? "tab active" : "tab"}
-              onClick={() => onCat?.(c.id)}
+              onClick={() => { setCat(c.id); setShowAll(false); }}
             >
               {c.label}
             </button>
@@ -81,8 +81,6 @@ type Props = { products: CatalogProduct[]; categories: Category[] };
 
 function GridWithParams({ products, categories }: Props) {
   const params = useSearchParams();
-  const router = useRouter();
-  const cat = params.get("cat") ?? "all";
   const q = (params.get("q") ?? "").trim();
   // Tìm từ ô ở header: cuộn xuống phần kết quả.
   useEffect(() => {
@@ -91,14 +89,12 @@ function GridWithParams({ products, categories }: Props) {
     const t = setTimeout(() => document.getElementById("san-pham")?.scrollIntoView(), 50);
     return () => clearTimeout(t);
   }, [q]);
-  const setCat = (c: string) =>
-    router.replace(c === "all" ? "/#san-pham" : `/?cat=${c}#san-pham`, { scroll: false });
-  return <GridView key={`${cat}|${q}`} products={products} categories={categories} cat={cat} q={q} onCat={setCat} />;
+  return <GridView key={q} products={products} categories={categories} q={q} />;
 }
 
 export default function ProductGrid({ products, categories }: Props) {
   return (
-    <Suspense fallback={<GridView products={products} categories={categories} cat="all" q="" />}>
+    <Suspense fallback={<GridView products={products} categories={categories} q="" />}>
       <GridWithParams products={products} categories={categories} />
     </Suspense>
   );

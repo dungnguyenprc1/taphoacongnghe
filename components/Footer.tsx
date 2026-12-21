@@ -2,6 +2,8 @@ import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
 import { policies } from "@/data/policies";
 import { getCatalog } from "@/lib/catalog";
+import { categoryPath } from "@/lib/slug";
+import { hasPosts } from "@/lib/posts";
 import { Bolt, Phone, Chat, Clock } from "./Icons";
 
 export default async function Footer() {
@@ -43,12 +45,14 @@ export default async function Footer() {
         <div className="footer-col">
           <h4>Danh mục</h4>
           {categories.map((c) => (
-            <Link key={c.id} href={`/?cat=${c.id}#san-pham`}>{c.label}</Link>
+            <Link key={c.id} href={categoryPath(c)}>{c.label}</Link>
           ))}
         </div>
         <div className="footer-col">
           <h4>Chính sách</h4>
           {policies.map((p) => <Link key={p.slug} href={`/${p.slug}`}>{p.title}</Link>)}
+          {/* Chỉ hiện khi đã có bài công khai (khi chạy dev thì tính cả bài nháp) */}
+          {hasPosts() && <Link href="/bai-viet">Bài viết</Link>}
         </div>
         <div className="footer-col">
           <h4>Theo dõi chúng tôi</h4>

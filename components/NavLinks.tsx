@@ -2,19 +2,20 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useSearchParams } from "next/navigation";
-import type { Category } from "@/data/products";
+import { usePathname } from "next/navigation";
+import type { CatalogCategory } from "@/data/products";
+import { categoryPath } from "@/lib/slug";
 
 // Thanh menu chỉ đủ chỗ cho chừng này danh mục; phần còn lại có ở tab sản phẩm và cuối trang.
 const MAX_LINKS = 7;
 
-const buildLinks = (categories: Category[]) => [
+const buildLinks = (categories: CatalogCategory[]) => [
   { key: "home", href: "/", label: "Trang chủ" },
-  ...categories.slice(0, MAX_LINKS).map((c) => ({ key: c.id, href: `/?cat=${c.id}#san-pham`, label: c.short })),
+  ...categories.slice(0, MAX_LINKS).map((c) => ({ key: c.id, href: categoryPath(c), label: c.short })),
   { key: "contact", href: "#lien-he", label: "Liên hệ" },
 ];
 
-type Props = { categories: Category[] };
+type Props = { categories: CatalogCategory[] };
 
 function Links({ active, categories }: Props & { active: string }) {
   return (
@@ -30,8 +31,7 @@ function Links({ active, categories }: Props & { active: string }) {
 
 function ActiveLinks({ categories }: Props) {
   const path = usePathname();
-  const cat = useSearchParams().get("cat");
-  const active = path !== "/" ? "" : cat ?? "home";
+  const active = path === "/" ? "home" : categories.find((c) => path === categoryPath(c))?.id ?? "";
   return <Links active={active} categories={categories} />;
 }
 

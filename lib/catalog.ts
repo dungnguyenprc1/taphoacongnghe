@@ -1,8 +1,9 @@
 import { cache } from "react";
 import {
   products as staticProducts, categories as staticCategories, ANH_TAM,
-  type CatalogProduct, type Category, type VariantGroup,
+  type CatalogProduct, type Category, type CatalogCategory, type VariantGroup,
 } from "@/data/products";
+import { slugify } from "@/lib/slug";
 
 // Nguồn sản phẩm + danh mục của web. CHỈ dùng ở phía server (page, layout, sitemap).
 // - Có API_URL: lấy từ backend (hoc-be), admin sửa là web đổi theo. Có thêm đăng nhập và trang /admin.
@@ -15,7 +16,21 @@ export const CATALOG_TAG = "catalog";
 // Giữ lâu để khách xem hàng không phải gọi API. Sửa thẳng trong database thì chậm nhất 1 ngày web mới đổi.
 const REVALIDATE_SECONDS = 24 * 60 * 60;
 
-export type Catalog = { products: CatalogProduct[]; categories: Category[] };
+// categories chỉ gồm danh mục đang có ít nhất 1 sản phẩm: danh mục trống tự ẩn khỏi menu, footer, sitemap.
+export type Catalog = { products: CatalogProduct[]; categories: CatalogCategory[] };
+
+// Gắn slug (từ tên danh mục, không dấu) và số sản phẩm, rồi bỏ danh mục trống.
+// Slug tính trên toàn bộ danh mục trước khi lọc, để danh mục ẩn/hiện không làm đổi slug của danh mục khác.
+function withSlugs(products: CatalogProduct[], categories: Category[]): Catalog {
+  const used = new Set<string>();
+  const all = categories.map((c) => {
+    let slug = slugify(c.label) || c.id;
+    if (used.has(slug)) slug = `${slug}-${c.id}`; // hai danh mục trùng tên sau khi bỏ dấu
+    used.add(slug);
+    return { ...c, slug, count: products.filter((p) => p.category === c.id).length };
+  });
+  return { products, categories: all.filter((c) => c.count > 0) };
+}
 
 type ApiCategory = { slug: string; name: string; shortName: string | null };
 type ApiProduct = {
@@ -49,19 +64,18 @@ async function fetchAllProducts() {
 
 function staticCatalog(): Catalog {
   const label = new Map<string, string>(staticCategories.map((c) => [c.id, c.label]));
-  return {
-    categories: staticCategories.filter((c) => c.id !== "all"),
-    products: staticProducts.map((p) => ({ ...p, categoryLabel: label.get(p.category) ?? "" })),
-  };
+  return withSlugs(
+    staticProducts.map((p) => ({ ...p, categoryLabel: label.get(p.category) ?? "" })),
+    staticCategories.filter((c) => c.id !== "all"),
+  );
 }
 
 async function apiCatalog(): Promise<Catalog> {
   const [cats, items] = await Promise.all([getJson<ApiCategory[]>("/categories"), fetchAllProducts()]);
   const categories = cats.map((c) => ({ id: c.slug, label: c.name, short: c.shortName || c.name }));
   const label = new Map(categories.map((c) => [c.id, c.label]));
-  return {
-    categories,
-    products: items
+  return withSlugs(
+    items
       .filter((p) => label.has(p.category.slug)) // ẩn danh mục là ẩn luôn sản phẩm bên trong
       .map((p) => ({
         slug: p.slug,
@@ -81,7 +95,8 @@ async function apiCatalog(): Promise<Catalog> {
         inStock: p.stock > 0,
         variants: p.variants ?? undefined,
       })),
-  };
+    categories,
+  );
 }
 
 // cache(): header, footer và trang trong cùng một lượt dựng chỉ lấy dữ liệu một lần.

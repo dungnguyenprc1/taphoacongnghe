@@ -662,3 +662,20 @@ a.hotline:hover b { color: var(--yellow); }
   .chat-fab { bottom: calc(84px + env(safe-area-inset-bottom)); right: 14px; padding: 11px 15px; }
   .chat-panel { inset: 0; width: auto; height: 100dvh; border-radius: 0; z-index: 60; }
 }
+
+/* Trang danh mục /danh-muc/<slug> */
+.cat-intro { text-align: center; max-width: 760px; margin: 0 auto 18px; }
+.cat-intro h1 { font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 800; margin-bottom: 8px; }
+.cat-intro p { margin: 0 0 6px; color: var(--text); font-size: .95rem; }
+
+/* Bài viết /bai-viet */
+.post-list { display: grid; gap: 14px; max-width: 820px; margin: 0 auto; }
+.post-item { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 22px; }
+.post-item h2 { font-size: 1.15rem; margin: 0 0 6px; }
+.post-item h2 a:hover { text-decoration: underline; }
+.post-item p { margin: 0; color: var(--text); font-size: .93rem; }
+.post-meta { color: var(--muted); font-size: .85rem; margin: 0 0 6px; }
+.post-draft { display: inline-block; background: var(--yellow-soft); border-radius: 4px; padding: 1px 8px; font-size: .78rem; font-weight: 700; margin-right: 6px; }
+.post { margin: 0 auto; }
+.post h3 { font-size: 1rem; margin: 18px 0 6px; }
+.post mark { background: var(--yellow-soft); padding: 0 3px; border-radius: 3px; font-weight: 600; }

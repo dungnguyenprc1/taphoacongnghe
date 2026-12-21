@@ -40,7 +40,7 @@ export default function ProductGallery({ images, alt }: { images: string[]; alt:
         <Image
           key={current}
           src={current}
-          alt={alt}
+          alt={index === 0 ? alt : `${alt} ảnh ${index + 1}`}
           fill
           priority
           unoptimized={skipOptimize(current)}

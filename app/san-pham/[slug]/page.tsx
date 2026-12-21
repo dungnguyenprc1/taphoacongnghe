@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { formatPrice, priceRange, type CatalogProduct } from "@/data/products";
+import { categoryPath } from "@/lib/slug";
 import { getCatalog } from "@/lib/catalog";
 import { shop, siteUrl, absUrl } from "@/lib/config";
 import BuyBox from "@/components/BuyBox";
@@ -23,16 +24,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   return {
     title: p.shortName,
-    description: `${p.name} – ${formatPrice(p.price)}. ${p.features.join(". ")}.`,
+    description: `${p.name}${p.price > 0 ? ` – ${formatPrice(p.price)}` : ""}. ${p.features.join(". ")}.`,
     alternates: { canonical: `/san-pham/${p.slug}` },
     openGraph: { images: [p.image] },
   };
 }
 
 // Dữ liệu cho Google: tên, ảnh, giá, còn hàng. Giúp kết quả tìm kiếm hiện giá và "Còn hàng".
-function productJsonLd(p: CatalogProduct, images: string[]) {
+// Chỉ dùng giá và tình trạng thật; không có đánh giá/review. Giá 0 ("Liên hệ") thì không khai báo offers.
+function productJsonLd(p: CatalogProduct, images: string[], categoryUrl: string) {
   const url = `${siteUrl}/san-pham/${p.slug}`;
   const [low, high] = priceRange(p);
+  // Số lựa chọn đang bán có giá riêng (dùng cho AggregateOffer).
+  const pricedOptions = (p.variants ?? []).flatMap((g) => g.options).filter((o) => o.price && !o.soldOut).length;
   const availability = !p.inStock
     ? "https://schema.org/OutOfStock"
     : p.preorder
@@ -53,17 +57,19 @@ function productJsonLd(p: CatalogProduct, images: string[]) {
       description: p.features.join(". "),
       sku: p.slug,
       category: p.categoryLabel,
-      offers:
-        low === high
-          ? { "@type": "Offer", price: low, ...offer }
-          : { "@type": "AggregateOffer", lowPrice: low, highPrice: high, offerCount: (p.variants ?? []).flatMap((g) => g.options).length, ...offer },
+      ...(low > 0 && {
+        offers:
+          low === high
+            ? { "@type": "Offer", price: low, ...offer }
+            : { "@type": "AggregateOffer", lowPrice: low, highPrice: high, offerCount: pricedOptions, ...offer },
+      }),
     },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "Trang chủ", item: siteUrl },
-        { "@type": "ListItem", position: 2, name: p.categoryLabel, item: `${siteUrl}/?cat=${p.category}` },
+        { "@type": "ListItem", position: 2, name: p.categoryLabel, item: siteUrl + categoryUrl },
         { "@type": "ListItem", position: 3, name: p.shortName, item: url },
       ],
     },
@@ -77,7 +83,9 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) notFound();
-  const { products } = await getCatalog();
+  const { products, categories } = await getCatalog();
+  const cat = categories.find((c) => c.id === p.category);
+  const catHref = cat ? categoryPath(cat) : "/";
   const related = products.filter((x) => x.category === p.category && x.slug !== p.slug).slice(0, 5);
   // Ảnh chính + ảnh của từng phân loại (không trùng).
   // Ảnh chính + ảnh thêm + ảnh của từng phân loại (không trùng).
@@ -95,9 +103,9 @@ export default async function ProductPage({ params }: Props) {
 
   return (
     <div className="container section">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd(p, gallery)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml(productJsonLd(p, gallery, catHref)) }} />
       <nav className="crumbs">
-        <Link href="/">Trang chủ</Link> / <Link href={`/?cat=${p.category}#san-pham`}>{p.categoryLabel}</Link> / <span>{p.shortName}</span>
+        <Link href="/">Trang chủ</Link> / <Link href={catHref}>{p.categoryLabel}</Link> / <span>{p.shortName}</span>
       </nav>
       <div className="detail">
         <ProductGallery images={gallery} alt={p.name} />
@@ -110,7 +118,7 @@ export default async function ProductPage({ params }: Props) {
             <h2>Thông tin sản phẩm</h2>
             <dl className="info-grid">
               <div><dt>Bảo hành:</dt><dd>{p.warranty}</dd></div>
-              <div><dt>Danh mục:</dt><dd><Link href={`/?cat=${p.category}#san-pham`} className="info-link">{p.categoryLabel}</Link></dd></div>
+              <div><dt>Danh mục:</dt><dd><Link href={catHref} className="info-link">{p.categoryLabel}</Link></dd></div>
               <div><dt>Giao hàng:</dt><dd>COD toàn quốc</dd></div>
               <div><dt>Đổi trả:</dt><dd>Kiểm tra trước khi nhận</dd></div>
             </dl>

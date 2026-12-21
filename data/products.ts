@@ -28,6 +28,8 @@ export type Product = {
 // Sản phẩm như các trang nhận được từ lib/catalog.ts: danh mục có thể do admin tạo nên là chuỗi bất kỳ.
 export type CatalogProduct = Omit<Product, "category"> & { category: string; categoryLabel: string };
 export type Category = { id: string; label: string; short: string };
+// Danh mục như các trang nhận được từ lib/catalog.ts: có slug của trang /danh-muc/<slug> và số sản phẩm.
+export type CatalogCategory = Category & { slug: string; count: number };
 
 export type VariantOption = { label: string; price?: number; soldOut?: boolean; image?: string };
 export type VariantGroup = { name: string; options: VariantOption[] };
