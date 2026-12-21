@@ -36,6 +36,38 @@ export type VariantGroup = { name: string; options: VariantOption[] };
 export const ANH_TAM = "/images/dang-cap-nhat.svg";
 
 export const products: Product[] = [
+  // --- Thêm 21/12/2026 ---
+  {
+    slug: "cu-sac-baseus-picogo-ae11-67w",
+    name: "Củ sạc nhanh Baseus PicoGo AE11 67W GaN, 2 cổng USB-C + 1 USB-A, sạc được laptop",
+    shortName: "Củ sạc Baseus PicoGo 67W",
+    price: 290000,
+    image: "/images/cu-sac-baseus-picogo-ae11-67w.jpg",
+    images: [
+      "/images/v/cu-sac-baseus-picogo-ae11-67w-1.jpg",
+      "/images/v/cu-sac-baseus-picogo-ae11-67w-2.jpg",
+      "/images/v/cu-sac-baseus-picogo-ae11-67w-3.jpg",
+    ],
+    category: "sac-cap",
+    warranty: "1 tháng",
+    features: [
+      "Tối đa 67W qua cổng USB-C: sạc MacBook, laptop USB-C, iPad, điện thoại",
+      "3 cổng (2 USB-C + 1 USB-A), sạc 3 máy cùng lúc: 2 cổng tối đa 65W, 3 cổng tối đa 67W",
+      "Công nghệ GaN, chip Navitas kiểm soát nhiệt, nhỏ gọn",
+      "Chân cắm dẹt gập gọn, vỏ nhám chống bám vân tay",
+    ],
+    note: "Không kèm cáp. Cổng USB-A tối đa 30W (12V 2.5A). Cần cáp USB-C hỗ trợ từ 65W để sạc laptop ở công suất cao nhất.",
+    description: [
+      "Thông số kỹ thuật:",
+      "Model: Baseus PicoGo AE11 (E01210)",
+      "Nguồn vào: 120–240V, 50/60Hz, tối đa 1.8A",
+      "USB-C1 / USB-C2: 5V 3A, 9V 3A, 12V 3A, 15V 3A, 20V 3.35A (tối đa 67W)",
+      "USB-A: 5V 3A, 9V 3A, 12V 2.5A",
+      "Dùng 2 cổng: tối đa 65W. Dùng 3 cổng: tối đa 67W",
+    ].join("\n"),
+    badge: "Mới",
+    inStock: true,
+  },
   // --- Hàng hiệu Anker / UGREEN (thêm 17/12/2026) ---
   {
     slug: "cu-sac-anker-20w-zolo",
