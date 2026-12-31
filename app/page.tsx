@@ -78,7 +78,7 @@ export default async function HomePage() {
           <span className="banner-circle" aria-hidden="true"><b>GIÁ</b>KHO</span>
           <div className="banner-copy">
             <p className="banner-kicker">Siêu giảm giá</p>
-            <p className="banner-sub">Phụ kiện công nghệ chính hãng</p>
+            <p className="banner-sub">Phụ kiện công nghệ</p>
             <h1 className="banner-title">{shop.name}</h1>
             <a href="#san-pham" className="banner-btn">Mua ngay</a>
             <p className="banner-note">Ship COD toàn quốc · Kiểm tra trước khi nhận</p>

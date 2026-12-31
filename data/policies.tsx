@@ -4,7 +4,7 @@ import { shop, zaloUrl, prettyPhone } from "@/lib/config";
 // Các trang chính sách. Mỗi mục là một trang ở /<slug>, tự hiện ở footer và sitemap.
 export type Policy = { slug: string; title: string; description: string; body: ReactNode };
 
-export const policiesUpdated = "28/11/2026";
+export const policiesUpdated = "31/12/2026";
 
 const phone = prettyPhone(shop.phone);
 
@@ -29,10 +29,11 @@ const contactInfo: Policy = {
       <h2>Thông tin liên hệ</h2>
       <ul>
         <li><b>Cửa hàng:</b> {shop.name} – {shop.domain}</li>
-        {shop.owner && <li><b>Người phụ trách:</b> {shop.owner}</li>}
+        {shop.owner && <li><b>Chủ shop:</b> {shop.owner}</li>}
         <li><b>Số điện thoại / Zalo:</b> {zaloUrl ? <a href={zaloUrl} target="_blank" rel="noopener noreferrer">{phone}</a> : phone}</li>
         {shop.email && <li><b>Email:</b> <a href={`mailto:${shop.email}`}>{shop.email}</a></li>}
-        {shop.address && <li><b>Địa chỉ liên hệ:</b> {shop.address}</li>}
+        {shop.address && <li><b>Địa chỉ:</b> {shop.address}</li>}
+        {shop.taxId && <li><b>Mã số thuế:</b> {shop.taxId}</li>}
         <li><b>Fanpage:</b> <a href={shop.facebook} target="_blank" rel="noopener noreferrer">facebook.com/{shop.facebook.split("/").pop()}</a></li>
         <li><b>Giờ hỗ trợ:</b> {shop.hours}</li>
       </ul>
@@ -72,8 +73,8 @@ const shipping: Policy = {
         phẩm không đúng, khách có quyền từ chối nhận và không phải trả tiền hàng.
       </p>
       <p className="policy-alert">
-        <b>Lưu ý quan trọng:</b> Khách bắt buộc quay video khi mở hàng (quay liên tục, thấy rõ mã vận đơn và sản phẩm). Đây là
-        căn cứ duy nhất để shop xử lý đổi trả, hoàn tiền hoặc bảo hành do thiếu, sai, hư hỏng khi giao.
+        <b>Lưu ý:</b> Khách nên quay video khi mở hàng. Video mở hàng giúp xử lý nhanh hơn. Nếu không có, khách gửi ảnh, mã đơn
+        và mô tả, shop vẫn tiếp nhận.
       </p>
     </>
   ),
@@ -82,16 +83,14 @@ const shipping: Policy = {
 const returns: Policy = {
   slug: "chinh-sach-doi-tra",
   title: "Chính sách đổi trả và hoàn tiền",
-  description: "Thời hạn 5 ngày, điều kiện video mở hàng, các trường hợp được và không được đổi trả, cách hoàn tiền.",
+  description: "Thời hạn 5 ngày, các trường hợp được và không được đổi trả, cách hoàn tiền.",
   body: (
     <>
       <h2>Thời hạn</h2>
       <p>Trong vòng 5 ngày kể từ ngày nhận hàng.</p>
-      <h2>Điều kiện bắt buộc – video mở hàng</h2>
+      <h2>Video mở hàng</h2>
       <p className="policy-alert">
-        Mọi yêu cầu đổi trả, hoàn tiền hoặc khiếu nại thiếu/sai/hư hỏng sản phẩm đều phải kèm video quay liên tục từ lúc mở
-        gói hàng: thấy rõ gói hàng còn nguyên niêm phong, mã vận đơn, và toàn bộ sản phẩm bên trong. Video không bị cắt ghép.
-        Shop có quyền từ chối giải quyết nếu không có video mở hàng.
+        Video mở hàng giúp xử lý nhanh hơn. Nếu không có, khách gửi ảnh, mã đơn và mô tả, shop vẫn tiếp nhận.
       </p>
       <h2>Được đổi trả miễn phí khi</h2>
       <ul>
@@ -110,7 +109,7 @@ const returns: Policy = {
       </ul>
       <h2>Cách yêu cầu đổi trả</h2>
       <p>
-        Liên hệ <Contact />, gửi mã đơn, video mở hàng và ảnh/video tình trạng sản phẩm. Shop phản hồi trong 24 giờ.
+        Liên hệ <Contact />, gửi mã đơn, mô tả, ảnh/video tình trạng sản phẩm và video mở hàng (nếu có). Shop phản hồi trong 24 giờ.
       </p>
       <h2>Hoàn tiền</h2>
       <p>
@@ -196,10 +195,10 @@ const privacy: Policy = {
 const terms: Policy = {
   slug: "dieu-khoan-su-dung",
   title: "Điều khoản sử dụng",
-  description: "Điều khoản khi truy cập và đặt hàng tại Điện Tử Giá Kho.",
+  description: "Điều khoản khi truy cập web và mua hàng của Điện Tử Giá Kho.",
   body: (
     <ul>
-      <li>Khi truy cập và đặt hàng tại {shop.domain}, khách hàng đồng ý với các chính sách của cửa hàng.</li>
+      <li>Khi truy cập {shop.domain} và mua hàng của shop, khách hàng đồng ý với các chính sách của cửa hàng.</li>
       <li>Giá và tình trạng hàng có thể thay đổi; giá áp dụng là giá tại thời điểm shop xác nhận đơn.</li>
       <li>Hình ảnh sản phẩm mang tính minh họa; màu sắc thực tế có thể chênh lệch nhẹ do màn hình.</li>
       <li>
@@ -218,20 +217,20 @@ const terms: Policy = {
 const howToBuy: Policy = {
   slug: "huong-dan-mua-hang",
   title: "Hướng dẫn mua hàng",
-  description: "Cách đặt hàng trên website hoặc qua Messenger/Zalo.",
+  description: "Cách chọn sản phẩm trên web và chốt đơn qua Messenger/Zalo.",
   body: (
     <>
-      <h2>Cách 1 – Đặt trên website</h2>
+      <h2>Cách 1 – Chọn sản phẩm trên web, chốt đơn qua Messenger/Zalo</h2>
       <ol>
         <li>Chọn sản phẩm, xem kỹ mô tả, loại hàng (có sẵn hay order) và thời gian bảo hành. Chọn phân loại (màu, loại…) nếu có.</li>
         <li>
-          Bấm <b>Đặt hàng qua Messenger</b> hoặc <b>Chat Zalo</b>. Thông tin sản phẩm được copy sẵn — vào khung chat bấm Dán rồi
+          Bấm <b>Liên hệ</b> (mở Messenger) hoặc <b>Chat Zalo</b>. Thông tin sản phẩm được copy sẵn — vào khung chat bấm Dán rồi
           Gửi, kèm họ tên, số điện thoại và địa chỉ nhận hàng.
         </li>
         <li>Shop gọi hoặc nhắn tin xác nhận đơn, báo tổng tiền (gồm phí ship) và thời gian giao dự kiến.</li>
-        <li>Nhận hàng, quay video mở hàng, kiểm tra rồi thanh toán cho shipper.</li>
+        <li>Nhận hàng, kiểm tra (nên quay video khi mở hàng) rồi thanh toán cho shipper.</li>
       </ol>
-      <h2>Cách 2 – Đặt qua Messenger/Zalo</h2>
+      <h2>Cách 2 – Nhắn thẳng qua Messenger/Zalo</h2>
       <p>
         Gửi tên hoặc ảnh sản phẩm, số lượng, họ tên, số điện thoại và địa chỉ qua{" "}
         <a href={shop.messenger} target="_blank" rel="noopener noreferrer">fanpage</a> hoặc Zalo{" "}
@@ -261,9 +260,8 @@ const complaints: Policy = {
       <p>Shop luôn muốn giải quyết nhanh và công bằng mọi vấn đề của khách.</p>
       <ol>
         <li>
-          <b>Gửi khiếu nại:</b> Liên hệ <Contact />, kèm mã đơn hàng, mô tả vấn đề và video mở hàng (bắt buộc). Video phải quay
-          liên tục từ lúc mở gói, thấy rõ niêm phong, mã vận đơn và sản phẩm bên trong, không cắt ghép. Shop chỉ tiếp nhận khiếu
-          nại khi có video mở hàng; không có video, shop có quyền từ chối giải quyết.
+          <b>Gửi khiếu nại:</b> Liên hệ <Contact />, kèm mã đơn hàng, mô tả vấn đề. Video mở hàng giúp xử lý nhanh hơn. Nếu
+          không có, khách gửi ảnh, mã đơn và mô tả, shop vẫn tiếp nhận.
         </li>
         <li><b>Tiếp nhận:</b> Shop xác nhận đã nhận khiếu nại trong vòng 24 giờ.</li>
         <li>

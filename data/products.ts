@@ -2,6 +2,9 @@
 // Có API_URL thì web lấy từ backend; file này chỉ là dữ liệu nhập lần đầu (npm run setup trong hoc-be/taphoacongnghe).
 // Chỉ có giá bán — KHÔNG để giá gốc hay link Dropbuy ở đây (file này nằm trong code website).
 
+export type Condition = "new" | "used";
+export const conditionLabel: Record<Condition, string> = { new: "Mới", used: "Đã dùng" };
+
 export type Product = {
   slug: string;
   name: string;
@@ -12,6 +15,14 @@ export type Product = {
   category: "pin" | "sac-cap" | "camera" | "dong-ho" | "am-thanh" | "tien-ich" | "ghe-o-to";
   warranty: string;
   features: string[];
+  // Thông tin hàng hóa. Chỉ điền khi biết chắc (trên hộp, tem, giấy tờ nhập hàng); bỏ trống thì web ẩn dòng đó.
+  brand?: string; // hãng
+  model?: string;
+  origin?: string; // xuất xứ
+  specs?: Record<string, string>; // thông số: { "Công suất": "20W" }
+  condition?: Condition;
+  responsibleParty?: string; // đơn vị chịu trách nhiệm: nhà sản xuất hoặc nhập khẩu
+  coGiayTo?: boolean; // co_giay_to: true = shop có giấy tờ chứng minh, web mới hiện nhãn "Chính hãng"
   note?: string; // lưu ý cho khách: không hộp, hàng order, màu ngẫu nhiên...
   // Mô tả dài cho khối "Chi tiết sản phẩm". Mỗi dòng là một đoạn; dòng kết thúc bằng ":" là tiêu đề nhỏ.
   // Bỏ trống thì trang tự ghép từ features, note và thông số.
@@ -915,13 +926,13 @@ export const products: Product[] = [
   },
   {
     slug: "cu-sac-joyroom-45w-jr-tcg12",
-    name: "Củ sạc nhanh JOYROOM 45W GaN Ultra JR-TCG12 chính hãng",
+    name: "Củ sạc nhanh JOYROOM 45W GaN Ultra JR-TCG12",
     shortName: "Củ sạc Joyroom 45W",
     price: 175000,
     image: "/images/joyroom-45w.jpg",
     category: "sac-cap",
     warranty: "Liên hệ shop",
-    features: ["Sạc nhanh 45W", "Công nghệ GaN nhỏ gọn", "Hàng chính hãng Joyroom"],
+    features: ["Sạc nhanh 45W", "Công nghệ GaN nhỏ gọn"],
     note: "Ảnh minh họa.",
     variants: [
       { name: "Màu sắc", options: [{ label: "Đen", image: "/images/v/cu-sac-joyroom-45w-jr-tcg12-1.jpg", soldOut: true }, { label: "Trắng", soldOut: true }, { label: "Hồng", image: "/images/v/cu-sac-joyroom-45w-jr-tcg12-2.jpg" }] },

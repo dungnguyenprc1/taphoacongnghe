@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "san-pham-thieu": "node scripts/san-pham-thieu.mjs"
   },
   "dependencies": {
     "@next/third-parties": "^15.5.29",

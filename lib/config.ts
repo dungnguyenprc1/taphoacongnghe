@@ -10,9 +10,10 @@ export const shop = {
   zalo: "0369680613",
   phone: "0369680613",
   // Điền thông tin thật trước khi đăng. Để trống thì dòng đó tự ẩn trên web.
-  owner: "Nguyễn Quốc Dũng", // Họ tên người phụ trách
+  owner: "Nguyễn Quốc Dũng", // Họ tên chủ shop
   email: "dungnguyenprc1@gmail.com",
-  address: "",
+  address: "139/5 Đặng Văn Lãnh, phường Bình Thuận, tỉnh Lâm Đồng",
+  taxId: "060097001434", // Mã số thuế
   hours: "8:00 – 21:00, Thứ 2 – Chủ nhật",
   policies: [
     "Ship COD toàn quốc",

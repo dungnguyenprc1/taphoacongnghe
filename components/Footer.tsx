@@ -37,10 +37,11 @@ export default async function Footer() {
             <span className="logo-mark"><Bolt size={18} /></span> {shop.name}
           </Link>
           <p>{shop.tagline}</p>
-          {shop.owner && <span>Phụ trách: {shop.owner}</span>}
+          {shop.owner && <span>Chủ shop: {shop.owner}</span>}
           {telUrl && <a href={telUrl}>Điện thoại: {prettyPhone(shop.phone)}</a>}
           {shop.email && <a href={`mailto:${shop.email}`}>Email: {shop.email}</a>}
           {shop.address && <span>Địa chỉ: {shop.address}</span>}
+          {shop.taxId && <span>Mã số thuế: {shop.taxId}</span>}
         </div>
         <div className="footer-col">
           <h4>Danh mục</h4>

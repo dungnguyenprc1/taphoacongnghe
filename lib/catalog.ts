@@ -1,7 +1,7 @@
 import { cache } from "react";
 import {
   products as staticProducts, categories as staticCategories, ANH_TAM,
-  type CatalogProduct, type Category, type CatalogCategory, type VariantGroup,
+  type CatalogProduct, type Condition, type Category, type CatalogCategory, type VariantGroup,
 } from "@/data/products";
 import { slugify } from "@/lib/slug";
 
@@ -37,6 +37,8 @@ type ApiProduct = {
   slug: string; name: string; shortName: string | null; price: number; stock: number; images: string[];
   category: { slug: string }; warranty: string | null; features: string[]; note: string | null;
   description: string | null; preorder: string | null; badge: string | null; variants: VariantGroup[] | null;
+  brand: string | null; model: string | null; origin: string | null; specs: Record<string, string> | null;
+  condition: Condition | null; responsibleParty: string | null; coGiayTo: boolean;
 };
 
 async function getJson<T>(path: string): Promise<T> {
@@ -88,6 +90,13 @@ async function apiCatalog(): Promise<Catalog> {
         categoryLabel: label.get(p.category.slug)!,
         warranty: p.warranty || "Liên hệ shop",
         features: p.features,
+        brand: p.brand || undefined,
+        model: p.model || undefined,
+        origin: p.origin || undefined,
+        specs: p.specs ?? undefined,
+        condition: p.condition ?? undefined,
+        responsibleParty: p.responsibleParty || undefined,
+        coGiayTo: p.coGiayTo === true,
         note: p.note || undefined,
         description: p.description || undefined,
         preorder: p.preorder || undefined,

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { formatPrice, priceRange, type CatalogProduct } from "@/data/products";
+import { conditionLabel, formatPrice, priceRange, type CatalogProduct } from "@/data/products";
 import { categoryPath } from "@/lib/slug";
 import { getCatalog } from "@/lib/catalog";
 import { shop, siteUrl, absUrl } from "@/lib/config";
@@ -57,6 +57,10 @@ function productJsonLd(p: CatalogProduct, images: string[], categoryUrl: string)
       description: p.features.join(". "),
       sku: p.slug,
       category: p.categoryLabel,
+      ...(p.brand && { brand: { "@type": "Brand", name: p.brand } }),
+      ...(p.model && { model: p.model }),
+      ...(p.origin && { countryOfOrigin: p.origin }),
+      ...(p.condition && { itemCondition: `https://schema.org/${p.condition === "new" ? "NewCondition" : "UsedCondition"}` }),
       ...(low > 0 && {
         offers:
           low === high
@@ -91,6 +95,7 @@ export default async function ProductPage({ params }: Props) {
   // Ảnh chính + ảnh thêm + ảnh của từng phân loại (không trùng).
   const gallery = [...new Set([p.image, ...(p.images ?? []), ...(p.variants ?? []).flatMap((g) => g.options.map((o) => o.image)).filter((x): x is string => !!x)])];
   const status = p.preorder ? "Hàng order" : p.inStock ? "Còn hàng" : "Hết hàng";
+  const specs = Object.entries(p.specs ?? {});
   const description = p.description?.trim().split("\n").map((l) => l.trim()).filter(Boolean) ?? [
     "Đặc điểm nổi bật:",
     ...p.features,
@@ -111,12 +116,18 @@ export default async function ProductPage({ params }: Props) {
         <ProductGallery images={gallery} alt={p.name} />
         <div className="detail-info">
           <h1>{p.name}</h1>
+          {p.coGiayTo && <p><span className="pill pill-on">Chính hãng</span></p>}
           <BuyBox product={p} status={status}>
             {p.preorder && <p className="notice">⏳ {p.preorder} — nhận cọc giữ hàng</p>}
           </BuyBox>
           <div className="info-box">
             <h2>Thông tin sản phẩm</h2>
             <dl className="info-grid">
+              {p.brand && <div><dt>Hãng:</dt><dd>{p.brand}</dd></div>}
+              {p.model && <div><dt>Model:</dt><dd>{p.model}</dd></div>}
+              {p.origin && <div><dt>Xuất xứ:</dt><dd>{p.origin}</dd></div>}
+              {p.condition && <div><dt>Tình trạng hàng:</dt><dd>{conditionLabel[p.condition]}</dd></div>}
+              {p.responsibleParty && <div><dt>Đơn vị chịu trách nhiệm:</dt><dd>{p.responsibleParty}</dd></div>}
               <div><dt>Bảo hành:</dt><dd>{p.warranty}</dd></div>
               <div><dt>Danh mục:</dt><dd><Link href={catHref} className="info-link">{p.categoryLabel}</Link></dd></div>
               <div><dt>Giao hàng:</dt><dd>COD toàn quốc</dd></div>
@@ -136,6 +147,8 @@ export default async function ProductPage({ params }: Props) {
         {description.map((line, i) =>
           line.endsWith(":") ? <h3 key={i}>{line}</h3> : <p key={i}>{line}</p>,
         )}
+        {specs.length > 0 && <h3>Thông số:</h3>}
+        {specs.map(([k, v]) => <p key={k}>{k}: {v}</p>)}
       </section>
       {related.length > 0 && (
         <section className="related">
