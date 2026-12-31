@@ -40,8 +40,8 @@ const contactInfo: Policy = {
       <h2>Về nguồn hàng</h2>
       <p>
         {shop.name} cung cấp phụ kiện công nghệ (sạc dự phòng, củ sạc, cáp, micro, camera…). Một số sản phẩm là hàng có sẵn
-        trong nước, một số là hàng order/nhập từ các sàn quốc tế như Amazon, eBay (bản quốc tế). Mỗi sản phẩm đều ghi rõ loại
-        hàng (có sẵn hay order), tình trạng (mới/đã qua sử dụng) và thời gian bảo hành trên trang sản phẩm.
+        trong nước, một số là hàng order/nhập từ các sàn quốc tế như Amazon, eBay (bản quốc tế). Sản phẩm nào
+        chưa ghi đủ tình trạng (mới/đã qua sử dụng) hoặc thời gian bảo hành, khách nhắn shop để được báo trước khi mua.
       </p>
     </>
   ),
