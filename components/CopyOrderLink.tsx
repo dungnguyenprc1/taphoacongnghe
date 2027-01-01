@@ -4,11 +4,12 @@ import { useEffect, useState } from "react";
 
 // Nút mở Messenger/Zalo, đồng thời copy sẵn tên + giá + link sản phẩm.
 // Khách chỉ cần Dán rồi Gửi; link sẽ tự hiện thẻ có ảnh sản phẩm trong khung chat.
-export default function CopyOrderLink({ href, message, className, children, canOrder }: {
+export default function CopyOrderLink({ href, message, className, children, canOrder, product }: {
   href: string;
   message: string;
   className: string;
   children: React.ReactNode;
+  product?: string; // slug, để thống kê khách hỏi món nào (ContactTracking)
   canOrder?: () => boolean; // trả về false để chặn (vd: chưa chọn phân loại)
 }) {
   const [toast, setToast] = useState(false);
@@ -35,7 +36,7 @@ export default function CopyOrderLink({ href, message, className, children, canO
 
   return (
     <>
-      <a className={className} href={href} target="_blank" rel="noopener noreferrer" onClick={copy}>
+      <a className={className} href={href} data-product={product} target="_blank" rel="noopener noreferrer" onClick={copy}>
         {children}
       </a>
       {toast && (

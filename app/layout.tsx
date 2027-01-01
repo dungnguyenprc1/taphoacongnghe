@@ -7,6 +7,7 @@ import { trackingGuard } from "@/lib/tracking";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { AuthProvider } from "@/components/auth/AuthProvider";
+import ContactTracking from "@/components/ContactTracking";
 import { ChatWidget } from "@/components/chat/ChatWidget";
 import { apiEnabled } from "@/lib/catalog";
 import "./globals.css";
@@ -44,11 +45,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {/* Trợ lý tư vấn bằng AI, cần backend (API_URL) */}
           {apiEnabled && <ChatWidget />}
         </AuthProvider>
-        {/* Thanh liên hệ cố định ở đáy màn hình điện thoại */}
-        <div className="mobile-bar">
+        {/* Thanh liên hệ cố định ở đáy màn hình điện thoại. Trang sản phẩm có thanh riêng trong BuyBox, khi đó thanh này tự ẩn (globals.css) */}
+        <div className="mobile-bar mobile-bar-main">
           {zaloUrl && <a className="btn btn-zalo" href={zaloUrl} target="_blank" rel="noopener noreferrer">Chat Zalo</a>}
           <a className="btn btn-primary" href={shop.messenger} target="_blank" rel="noopener noreferrer">Messenger</a>
         </div>
+        <ContactTracking />
         {/* Microsoft Clarity. Không tải với chủ shop và ngoài web thật, xem lib/tracking.ts */}
         {analytics.clarityId && (
           <Script id="ms-clarity" strategy="afterInteractive">

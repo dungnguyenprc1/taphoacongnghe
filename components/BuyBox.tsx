@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { type CatalogProduct, formatPrice, priceRange } from "@/data/products";
 import { shop, zaloUrl, telUrl, orderMessage } from "@/lib/config";
 import CopyOrderLink from "./CopyOrderLink";
@@ -13,6 +13,8 @@ export default function BuyBox({ product, status, children }: { product: Catalog
   const groups = product.variants ?? [];
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<string[]>([]);
+
+  const variantsRef = useRef<HTMLDivElement>(null);
 
   const chosen = groups.map((g) => g.options.find((o) => o.label === picked[g.name]));
   const optionPrice = chosen.find((o) => o?.price)?.price;
@@ -27,6 +29,13 @@ export default function BuyBox({ product, status, children }: { product: Catalog
     const miss = groups.filter((g) => !picked[g.name]).map((g) => g.name);
     setMissing(miss);
     return miss.length === 0;
+  };
+
+  // Bấm từ thanh đáy khi chưa chọn phân loại: cuộn tới chỗ chọn để khách thấy lời nhắc.
+  const canOrderFromBar = () => {
+    const ok = canOrder();
+    if (!ok) variantsRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return ok;
   };
 
   const pick = (group: string, label: string) => {
@@ -45,7 +54,7 @@ export default function BuyBox({ product, status, children }: { product: Catalog
       </div>
       {children}
       {groups.length > 0 && (
-        <div className="variants">
+        <div className="variants" ref={variantsRef}>
           {groups.map((g) => (
             <div key={g.name} className={`variant-group ${missing.includes(g.name) ? "variant-missing" : ""}`}>
               <p className="variant-name">{g.name}</p>
@@ -85,6 +94,17 @@ export default function BuyBox({ product, status, children }: { product: Catalog
         <p className="order-hint">
           Bấm <b>Liên hệ</b> là thông tin sản phẩm (kèm hình{groups.length ? " và phân loại bạn chọn" : ""}) được copy sẵn và mở Messenger — chỉ cần <b>Dán</b> rồi <b>Gửi</b>.
         </p>
+      </div>
+      {/* Thanh đáy trên điện thoại: giá + nút copy sẵn thông tin sản phẩm, thay cho thanh chung ở layout */}
+      <div className="mobile-bar mobile-bar-buy">
+        <p className="mobile-bar-price">
+          {!optionPrice && min !== max && <small>Từ</small>}
+          {formatPrice(optionPrice ?? (min !== max ? min : product.price))}
+        </p>
+        {zaloUrl && (
+          <CopyOrderLink className="btn btn-zalo" href={zaloUrl} message={message} canOrder={canOrderFromBar}>Zalo</CopyOrderLink>
+        )}
+        <CopyOrderLink className="btn btn-primary" href={shop.messenger} message={message} canOrder={canOrderFromBar}>Messenger</CopyOrderLink>
       </div>
     </>
   );

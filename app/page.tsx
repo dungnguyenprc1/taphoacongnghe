@@ -37,12 +37,12 @@ async function getHomeData() {
 const perks = [
   { title: "Giá kho", text: "Giá bán rõ ràng trên từng sản phẩm, không phí ẩn" },
   { title: "Ship COD", text: "Nhận hàng, kiểm tra rồi mới thanh toán" },
-  { title: "Bảo hành rõ ràng", text: "Thời hạn bảo hành ghi trên từng sản phẩm" },
+  { title: "Bảo hành rõ ràng", text: "Hỏi shop về bảo hành trước khi đặt" },
   { title: "Tư vấn tận tình", text: "Nhắn Messenger / Zalo để được gợi ý đúng món" },
 ];
 
 const steps = [
-  { title: "Chọn sản phẩm", text: "Xem giá, bảo hành ngay trên web" },
+  { title: "Chọn sản phẩm", text: "Xem giá và thông tin ngay trên web" },
   { title: "Nhắn tin chốt đơn", text: "Bấm Liên hệ, dán thông tin vào Messenger" },
   { title: "Nhận hàng COD", text: "Kiểm tra hàng rồi mới thanh toán" },
 ];
@@ -77,7 +77,7 @@ export default async function HomePage() {
           </div>
           <span className="banner-circle" aria-hidden="true"><b>GIÁ</b>KHO</span>
           <div className="banner-copy">
-            <p className="banner-kicker">Siêu giảm giá</p>
+            <p className="banner-kicker">Giá tốt mỗi ngày</p>
             <p className="banner-sub">Phụ kiện công nghệ</p>
             <h1 className="banner-title">{shop.name}</h1>
             <a href="#san-pham" className="banner-btn">Mua ngay</a>

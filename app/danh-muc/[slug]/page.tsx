@@ -38,7 +38,7 @@ function describe(cat: CatalogCategory, items: CatalogProduct[]) {
     meta: `${cat.label} giá kho tại ${shop.name}: ${items.length} sản phẩm như ${names(items, 3)}. Ship COD toàn quốc, kiểm tra hàng trước khi nhận.`,
     intro: [
       `Danh mục ${cat.label} của ${shop.name} hiện có ${items.length} sản phẩm${priceText}, gồm ${names(items, 4)}${items.length > 4 ? " và các mẫu khác" : ""}.`,
-      "Giá bán và thời hạn bảo hành ghi rõ trên từng sản phẩm. Shop ship COD toàn quốc, bạn được kiểm tra hàng trước khi nhận.",
+      "Giá bán ghi rõ trên từng sản phẩm, hỏi shop về bảo hành trước khi đặt. Shop ship COD toàn quốc, bạn được kiểm tra hàng trước khi nhận.",
       "Chưa biết chọn món nào, nhắn shop qua Messenger hoặc Zalo để được tư vấn.",
     ],
   };

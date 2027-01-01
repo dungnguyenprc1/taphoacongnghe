@@ -19,7 +19,7 @@ export default function ProductCard({ product, tone = "light" }: { product: Cata
       <div className="card-body">
         <h3><Link href={href}>{product.name}</Link></h3>
         <p className="price">{min !== max && <span className="price-from">Từ </span>}{formatPrice(min)}</p>
-        <CopyOrderLink className="btn btn-contact" href={shop.messenger} message={orderMessage({ ...product, price: min })}>
+        <CopyOrderLink product={product.slug} className="btn btn-contact" href={shop.messenger} message={orderMessage({ ...product, price: min })}>
           <CartPlus size={15} /> Liên hệ
         </CopyOrderLink>
       </div>
