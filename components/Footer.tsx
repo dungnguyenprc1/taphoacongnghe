@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
 import { policies } from "@/data/policies";
+import { needs, needPath } from "@/data/nhu-cau";
 import { getCatalog } from "@/lib/catalog";
 import { categoryPath } from "@/lib/slug";
 import { hasPosts } from "@/lib/posts";
@@ -48,6 +49,7 @@ export default async function Footer() {
           {categories.map((c) => (
             <Link key={c.id} href={categoryPath(c)}>{c.label}</Link>
           ))}
+          {needs.map((n) => <Link key={n.slug} href={needPath(n)}>{n.short}</Link>)}
         </div>
         <div className="footer-col">
           <h4>Chính sách</h4>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { featuredSlugs, skipOptimize, type CatalogProduct, type CatalogCategory } from "@/data/products";
+import { needs, needPath } from "@/data/nhu-cau";
 import { getCatalog } from "@/lib/catalog";
 import { categoryPath } from "@/lib/slug";
 import { shop } from "@/lib/config";
@@ -96,6 +97,16 @@ export default async function HomePage() {
               </span>
               <span className="cat-tile-label">{c.short}</span>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Mua theo nhu cầu: data/nhu-cau.ts */}
+      <section className="container section">
+        <h2 className="need-title">Bạn đang cần gì?</h2>
+        <div className="need-links">
+          {needs.map((n) => (
+            <Link key={n.slug} href={needPath(n)} className="need-link"><b>{n.short}</b><small>{n.hint}</small></Link>
           ))}
         </div>
       </section>

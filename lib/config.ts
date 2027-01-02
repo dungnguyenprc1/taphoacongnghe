@@ -46,10 +46,15 @@ export const zaloUrl = shop.zalo ? `https://zalo.me/${digits(shop.zalo)}` : "";
 export const telUrl = shop.phone ? `tel:${digits(shop.phone)}` : "";
 
 // Nội dung copy sẵn khi khách bấm đặt hàng. Để link ở cuối để Messenger/Zalo hiện thẻ có ảnh.
-export function orderMessage(p: { slug: string; name: string; price: number }, variant?: string) {
-  const price = p.price.toLocaleString("vi-VN") + "đ";
+export function orderMessage(p: { slug: string; name: string; price: number }, variant?: string, extras: { slug: string; name: string; price: number }[] = []) {
+  const vnd = (n: number) => n.toLocaleString("vi-VN") + "đ";
+  const price = vnd(p.price);
   const v = variant ? ` (${variant})` : "";
-  return `Mình muốn đặt: ${p.name}${v} – ${price}\n${siteUrl}/san-pham/${p.slug}`;
+  const more = extras.length
+    ? extras.map((e) => `\nMua kèm: ${e.name} – ${vnd(e.price)}\n${siteUrl}/san-pham/${e.slug}`).join("") +
+      `\nTổng: ${vnd(extras.reduce((sum, e) => sum + e.price, p.price))}`
+    : "";
+  return `Mình muốn đặt: ${p.name}${v} – ${price}\n${siteUrl}/san-pham/${p.slug}${more}`;
 }
 
 // 0369680613 -> "0369 680 613"

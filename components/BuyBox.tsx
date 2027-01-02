@@ -1,7 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { type CatalogProduct, formatPrice, priceRange } from "@/data/products";
+import Image from "next/image";
+import Link from "next/link";
+import { type CatalogProduct, formatPrice, priceRange, skipOptimize } from "@/data/products";
+import type { Extra } from "@/data/mua-kem";
 import { shop, zaloUrl, telUrl, orderMessage } from "@/lib/config";
 import CopyOrderLink from "./CopyOrderLink";
 import { GALLERY_EVENT } from "./ProductGallery";
@@ -9,11 +12,12 @@ import { CartPlus } from "./Icons";
 import AddToCart from "./cart/AddToCart";
 
 // Giá + chọn phân loại + nút đặt hàng. children = phần mô tả nằm giữa giá và nút.
-export default function BuyBox({ product, status, children }: { product: CatalogProduct; status: string; children?: React.ReactNode }) {
+export default function BuyBox({ product, status, extras = [], children }: { product: CatalogProduct; status: string; extras?: Extra[]; children?: React.ReactNode }) {
   const groups = product.variants ?? [];
   const [picked, setPicked] = useState<Record<string, string>>({});
   const [missing, setMissing] = useState<string[]>([]);
 
+  const [added, setAdded] = useState<string[]>([]); // slug các món mua kèm khách đã tick
   const variantsRef = useRef<HTMLDivElement>(null);
 
   const chosen = groups.map((g) => g.options.find((o) => o.label === picked[g.name]));
@@ -23,7 +27,10 @@ export default function BuyBox({ product, status, children }: { product: Catalog
     optionPrice ? formatPrice(optionPrice) : min !== max ? `${formatPrice(min)} – ${formatPrice(max)}` : formatPrice(product.price);
 
   const variantText = groups.map((g) => picked[g.name] && `${g.name}: ${picked[g.name]}`).filter(Boolean).join(", ");
-  const message = orderMessage({ ...product, price: optionPrice ?? (min !== max ? min : product.price) }, variantText);
+  const price = optionPrice ?? (min !== max ? min : product.price);
+  const addedExtras = extras.filter((e) => added.includes(e.slug));
+  const total = addedExtras.reduce((sum, e) => sum + e.price, price);
+  const message = orderMessage({ ...product, price }, variantText, addedExtras);
 
   const canOrder = () => {
     const miss = groups.filter((g) => !picked[g.name]).map((g) => g.name);
@@ -78,6 +85,27 @@ export default function BuyBox({ product, status, children }: { product: Catalog
           {missing.length > 0 && <p className="variant-error">Vui lòng chọn {missing.join(", ").toLowerCase()} trước khi đặt hàng.</p>}
         </div>
       )}
+      {/* Mua kèm: món đã tick được ghi vào tin nhắn đặt hàng. Giỏ hàng chạy thử chưa tính phần này */}
+      {product.inStock && extras.length > 0 && (
+        <fieldset className="extras">
+          <legend>Mua kèm</legend>
+          {extras.map((e) => (
+            <div key={e.slug} className="extra">
+              <label>
+                <input
+                  type="checkbox"
+                  checked={added.includes(e.slug)}
+                  onChange={(ev) => setAdded((a) => (ev.target.checked ? [...a, e.slug] : a.filter((s) => s !== e.slug)))}
+                />
+                <Image src={e.image} alt="" width={48} height={48} unoptimized={skipOptimize(e.image)} />
+                <span>{e.name}<b>+{formatPrice(e.price)}</b></span>
+              </label>
+              <Link href={`/san-pham/${e.slug}`} className="text-link">Xem</Link>
+            </div>
+          ))}
+          {addedExtras.length > 0 && <p className="extras-total">Tổng: <b>{!optionPrice && min !== max && "từ "}{formatPrice(total)}</b></p>}
+        </fieldset>
+      )}
       <AddToCart slug={product.slug} options={picked} soldOut={!product.inStock} ready={canOrder} />
       <div className="order-buttons">
         <div className="order-row">
@@ -98,8 +126,10 @@ export default function BuyBox({ product, status, children }: { product: Catalog
       {/* Thanh đáy trên điện thoại: giá + nút copy sẵn thông tin sản phẩm, thay cho thanh chung ở layout */}
       <div className="mobile-bar mobile-bar-buy">
         <p className="mobile-bar-price">
-          {!optionPrice && min !== max && <small>Từ</small>}
-          {formatPrice(optionPrice ?? (min !== max ? min : product.price))}
+          {(addedExtras.length > 0 || (!optionPrice && min !== max)) && (
+            <small>{[addedExtras.length > 0 && "Tổng", !optionPrice && min !== max && "từ"].filter(Boolean).join(" ")}</small>
+          )}
+          {formatPrice(total)}
         </p>
         {zaloUrl && (
           <CopyOrderLink className="btn btn-zalo" href={zaloUrl} message={message} canOrder={canOrderFromBar}>Zalo</CopyOrderLink>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { shop, zaloUrl, telUrl, prettyPhone } from "@/lib/config";
 import { apiEnabled, getCatalog } from "@/lib/catalog";
+import { needs, needPath } from "@/data/nhu-cau";
 import { policies } from "@/data/policies";
 import { categoryPath } from "@/lib/slug";
 import { Bolt, Menu } from "./Icons";
@@ -30,6 +31,8 @@ export default async function Header() {
               {categories.map((c) => (
                 <Link key={c.id} href={categoryPath(c)}>{c.label}</Link>
               ))}
+              <p className="menu-title">Mua theo nhu cầu</p>
+              {needs.map((n) => <Link key={n.slug} href={needPath(n)}>{n.short}</Link>)}
               <p className="menu-title">Hỗ trợ</p>
               {policies.filter((p) => ["huong-dan-mua-hang", "chinh-sach-doi-tra", "chinh-sach-bao-hanh"].includes(p.slug)).map((p) => (
                 <Link key={p.slug} href={`/${p.slug}`}>{p.title}</Link>

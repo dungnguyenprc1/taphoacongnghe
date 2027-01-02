@@ -5,6 +5,8 @@ import { conditionLabel, formatPrice, priceRange, type CatalogProduct } from "@/
 import { categoryPath } from "@/lib/slug";
 import { getCatalog } from "@/lib/catalog";
 import { shop, siteUrl, absUrl } from "@/lib/config";
+import { extrasFor } from "@/data/mua-kem";
+import ShareButtons from "@/components/ShareButtons";
 import BuyBox from "@/components/BuyBox";
 import ProductGallery from "@/components/ProductGallery";
 import ProductCard from "@/components/ProductCard";
@@ -117,9 +119,10 @@ export default async function ProductPage({ params }: Props) {
         <div className="detail-info">
           <h1>{p.name}</h1>
           {p.coGiayTo && <p><span className="pill pill-on">Chính hãng</span></p>}
-          <BuyBox product={p} status={status}>
+          <BuyBox product={p} status={status} extras={extrasFor(p.slug, products)}>
             {p.preorder && <p className="notice">⏳ {p.preorder} — nhận cọc giữ hàng</p>}
           </BuyBox>
+          <ShareButtons path={`/san-pham/${p.slug}`} title={p.name} />
           <div className="info-box">
             <h2>Thông tin sản phẩm</h2>
             <dl className="info-grid">
