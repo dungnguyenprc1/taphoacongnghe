@@ -1,8 +1,8 @@
 ---
 title: Sạc GaN là gì, khác gì sạc thường?
 description: Giải thích dễ hiểu về củ sạc GaN: vì sao nhỏ hơn, có sạc nhanh hơn không, có hại pin không, và khi nào đáng mua.
-date: 2026-12-20
-draft: true
+date: 2027-01-02
+draft: false
 products: cu-sac-voltme-revo-30-mini, cu-sac-ugreen-gan-30w-3-cong, cu-sac-ugreen-45w-x338, cu-sac-wekome-40w-wp-u14, cu-sac-baseus-picogo-ae11-67w
 ---
 
@@ -26,7 +26,7 @@ Vì gọn hơn, củ GaN thường có 2–3 cổng để sạc nhiều máy cù
 
 ### 3. Ít nóng hơn
 
-Hao phí ít hơn nghĩa là ít điện biến thành nhiệt hơn. Củ sạc vẫn ấm lên khi dùng, đó là bình thường, nhưng ở cùng công suất thì củ GaN thường mát hơn củ silicon cùng cỡ. Mức chênh cụ thể tùy từng mẫu [CẦN KIỂM TRA nếu muốn so số liệu].
+Hao phí ít hơn nghĩa là ít điện biến thành nhiệt hơn. Củ sạc vẫn ấm lên khi dùng, đó là bình thường, nhưng ở cùng công suất thì củ GaN thường mát hơn củ silicon cùng cỡ. Mức chênh tùy từng mẫu.
 
 ## Sạc GaN có sạc nhanh hơn không?
 
@@ -45,7 +45,7 @@ Không. Điện thoại, máy tính bảng và laptop tự "thương lượng" v
 
 ## "GaN II", "GaN III" là gì?
 
-Một số hãng ghi thêm đời, ví dụ "GaN III". Đây thường là cách hãng gọi thế hệ linh kiện hoặc thiết kế của riêng mình, mỗi hãng đặt tên một kiểu [CẦN KIỂM TRA theo từng hãng]. Khi chọn mua, bạn nên nhìn công suất, số cổng và chuẩn sạc trước, tên đời GaN chỉ để tham khảo.
+Một số hãng ghi thêm đời, ví dụ "GaN III". Đây thường là cách hãng gọi thế hệ linh kiện hoặc thiết kế của riêng mình, mỗi hãng có thể đặt tên một kiểu. Khi chọn mua, bạn nên nhìn công suất, số cổng và chuẩn sạc trước, tên đời GaN chỉ để tham khảo.
 
 ## Khi nào nên mua sạc GaN?
 
@@ -59,9 +59,10 @@ Củ thường (silicon) vẫn ổn nếu bạn chỉ cần một củ nhỏ cô
 
 ## Gợi ý theo nhu cầu
 
-- **Sạc nhanh điện thoại, gọn nhất:** củ GaN 30W như [VOLTME Revo 30 Mini](/san-pham/cu-sac-voltme-revo-30-mini).
+- **Sạc nhanh điện thoại, gọn nhất:** củ GaN 30W như [VOLTME Revo 30 Mini](/san-pham/cu-sac-voltme-revo-30-mini). Dùng iPhone thì xem trang [sạc cho iPhone](/nhu-cau/sac-cho-iphone).
 - **Sạc 2–3 máy cùng lúc:** [UGREEN GaN 30W 3 cổng](/san-pham/cu-sac-ugreen-gan-30w-3-cong) hoặc [UGREEN GaN 45W X338](/san-pham/cu-sac-ugreen-45w-x338) 2 cổng USB-C.
-- **Sạc cả laptop:** [Baseus PicoGo AE11 67W](/san-pham/cu-sac-baseus-picogo-ae11-67w). Xem thêm bài [Củ sạc 67W sạc được laptop nào?](/bai-viet/cu-sac-67w-sac-duoc-laptop-nao) để kiểm tra máy của bạn.
+- **Sạc cả laptop:** [Baseus PicoGo AE11 67W](/san-pham/cu-sac-baseus-picogo-ae11-67w). Xem thêm bài [Củ sạc 67W sạc được laptop nào?](/bai-viet/cu-sac-67w-sac-duoc-laptop-nao) để kiểm tra máy của bạn, hoặc trang [sạc cho laptop](/nhu-cau/sac-cho-laptop) để chọn củ và cáp.
+- **Làm quà tặng:** xem [quà công nghệ dưới 200k](/nhu-cau/qua-duoi-200k).
 
 ## Tóm lại
 

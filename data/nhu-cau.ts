@@ -12,6 +12,7 @@ export type Need = {
   maxPrice?: number; // chỉ hiện món có mọi phân loại không quá giá này
   groups: NeedGroup[];
   tips: { q: string; a: string }[];
+  posts: string[]; // bài trong content/bai-viet nên đọc thêm; bài còn nháp thì tự ẩn trên web thật
 };
 
 export const needs: Need[] = [
@@ -19,6 +20,7 @@ export const needs: Need[] = [
     slug: "sac-cho-iphone",
     title: "Sạc cho iPhone: chọn củ, cáp và pin nào?",
     short: "Sạc cho iPhone",
+    posts: ["sac-gan-la-gi", "cach-chon-sac-du-phong"],
     hint: "Củ, cáp, pin hít lưng",
     description: "Chọn củ sạc nhanh, cáp và pin dự phòng hợp với iPhone của bạn: iPhone cổng USB-C hay Lightning, cần bao nhiêu W. Ship COD toàn quốc.",
     intro: "iPhone 15 trở lên dùng cổng USB-C, iPhone 14 trở về trước dùng cổng Lightning. Xem cổng sạc trước để chọn đúng cáp, còn củ sạc USB-C thì dùng được cho cả hai.",
@@ -48,6 +50,7 @@ export const needs: Need[] = [
     slug: "sac-cho-laptop",
     title: "Sạc cho laptop cổng USB-C, MacBook",
     short: "Sạc cho laptop",
+    posts: ["cu-sac-67w-sac-duoc-laptop-nao", "sac-gan-la-gi"],
     hint: "Củ 45W đến 100W, cáp",
     description: "Củ sạc 45W, 67W, 100W và cáp USB-C cho laptop, MacBook. Cách biết laptop có sạc được qua USB-C và cần bao nhiêu W. Ship COD toàn quốc.",
     intro: "Laptop phải nhận sạc qua cổng USB-C mới dùng được các củ sạc này. Xem số W in trên củ sạc theo máy, rồi chọn củ bằng hoặc cao hơn mức đó.",
@@ -73,6 +76,7 @@ export const needs: Need[] = [
     slug: "pin-du-phong-di-may-bay",
     title: "Pin dự phòng mang lên máy bay: chọn loại nào?",
     short: "Pin đi máy bay",
+    posts: ["cach-chon-sac-du-phong"],
     hint: "Dưới 100Wh, để xách tay",
     description: "Pin dự phòng dưới 100Wh để mang lên máy bay: cách đổi mAh sang Wh, số lượng được mang và lưu ý khi bay. Ship COD toàn quốc.",
     intro: "Hàng không tính pin theo Wh, không theo mAh. Mức an toàn để chọn là không quá 100Wh. Pin 10.000mAh khoảng 37Wh và 20.000mAh khoảng 74Wh, đều dưới mức này.",
@@ -103,6 +107,7 @@ export const needs: Need[] = [
     slug: "qua-duoi-200k",
     title: "Quà tặng công nghệ dưới 200k",
     short: "Quà dưới 200k",
+    posts: ["sac-gan-la-gi"],
     hint: "Nhỏ gọn, dùng hằng ngày",
     description: "Gợi ý quà tặng công nghệ dưới 200.000đ: củ sạc mini, combo củ sạc, cáp kiêm giá đỡ. Ship COD toàn quốc, kiểm tra trước khi nhận.",
     intro: "Quà nhỏ mà người nhận dùng được hằng ngày. Tất cả món dưới đây có giá từ 200.000đ trở xuống.",

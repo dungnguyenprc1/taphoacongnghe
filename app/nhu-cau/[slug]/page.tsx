@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { needs, needPath, type Need } from "@/data/nhu-cau";
 import { priceRange, type CatalogProduct } from "@/data/products";
 import { getCatalog } from "@/lib/catalog";
+import { getPost, type Post } from "@/lib/posts";
 import { siteUrl } from "@/lib/config";
 import ProductCard from "@/components/ProductCard";
 import ShareButtons from "@/components/ShareButtons";
@@ -46,6 +47,7 @@ export default async function NeedPage({ params }: Props) {
   const n = needs.find((x) => x.slug === slug);
   if (!n) notFound();
   const groups = await getGroups(n);
+  const posts = n.posts.map(getPost).filter((p): p is Post => !!p);
   const breadcrumb = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -83,6 +85,12 @@ export default async function NeedPage({ params }: Props) {
             <p>{t.a}</p>
           </div>
         ))}
+        {posts.length > 0 && (
+          <>
+            <h3>Đọc thêm</h3>
+            {posts.map((p) => <p key={p.slug}><Link href={`/bai-viet/${p.slug}`} className="text-link">{p.title}</Link></p>)}
+          </>
+        )}
       </section>
       <nav className="tabs" aria-label="Nhu cầu khác">
         {needs.filter((x) => x.slug !== n.slug).map((x) => <Link key={x.slug} href={needPath(x)} className="tab">{x.short}</Link>)}
